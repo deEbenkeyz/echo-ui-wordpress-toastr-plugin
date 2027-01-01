@@ -17,5 +17,6 @@ define( 'ECHO_UI_TOASTS_URL', 'https://example.test/wp-content/plugins/echo-ui-w
 
 require_once dirname( __DIR__ ) . '/includes/class-echo-ui-toastr-dialogs.php';
 require_once dirname( __DIR__ ) . '/includes/class-echo-ui-toastr-rules.php';
+require_once dirname( __DIR__ ) . '/includes/class-echo-ui-toastr-updater.php';
 require_once dirname( __DIR__ ) . '/includes/class-echo-ui-toastr-plugin.php';
 require_once __DIR__ . '/TestCase.php';

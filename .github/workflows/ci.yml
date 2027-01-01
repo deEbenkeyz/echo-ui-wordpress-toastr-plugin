@@ -59,6 +59,9 @@ jobs:
       - name: JavaScript syntax
         run: for f in assets/js/*.js; do node --check "$f"; done
 
+      - name: Update details can be built
+        run: php bin/build-update-json.php
+
       - name: POT file is up to date
         run: |
           vendor/bin/wp i18n make-pot . /tmp/fresh.pot --slug=echo-ui-toasts --domain=echo-ui-toasts --exclude=vendor,tests,node_modules,admin-preview.html,preview.html

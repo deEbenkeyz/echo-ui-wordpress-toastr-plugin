@@ -11,6 +11,7 @@
  * Domain Path: /languages
  * Requires at least: 6.0
  * Requires PHP: 7.4
+ * Update URI: https://github.com/deEbenkeyz/echo-ui-wordpress-toastr-plugin
  *
  * @package Echo_UI_Toasts
  */
@@ -26,6 +27,7 @@ define( 'ECHO_UI_TOASTS_URL', plugin_dir_url( __FILE__ ) );
 
 require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-dialogs.php';
 require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-rules.php';
+require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-updater.php';
 require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-plugin.php';
 
 register_activation_hook( __FILE__, array( 'Echo_UI_Toastr_Plugin', 'activate' ) );

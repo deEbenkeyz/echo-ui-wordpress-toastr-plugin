@@ -44,6 +44,10 @@ AJAX and REST JSON responses can include `toast` or `toasts` payloads. Public fr
 
 The Echo UI settings page lets administrators customize admin/frontend visibility, toast position, maximum visible toasts, animations, appearance, per-type durations, sounds, toast history, confirmation dialogs, a site dialog visitors are asked to accept, and where assets load.
 
+== Updates ==
+
+The plugin checks its GitHub releases (github.com) for new versions when WordPress looks for plugin updates, and WordPress downloads updates from there. The check does not include your site's address; WordPress does send it when downloading an update, as it does for every plugin.
+
 == Rules ==
 
 Under Echo UI > Rules you can show a toast or a dialog when something happens, without code: a page is opened, someone scrolls, is about to leave, goes idle, clicks something, sends a form, or logs in. With WooCommerce there are also rules for adding to the cart, placing an order, and low stock. Choose who sees each rule, on which pages, and how often.
@@ -86,3 +90,6 @@ Fixed: links such as "View cart" were missing from toasts shown on page load, a 
 
 = 0.4.0 =
 New: Rules. Show a toast or a dialog when something happens on your site, with ready-made examples to start from and no code.
+
+= Unreleased =
+New: updates. New versions now appear on the Plugins screen, and you can turn on auto-updates. Install this version by hand one last time.

@@ -100,6 +100,7 @@ class Echo_UI_Toastr_Plugin {
 	private function __construct() {
 		$this->dialogs = new Echo_UI_Toastr_Dialogs( $this );
 		$this->rules   = new Echo_UI_Toastr_Rules( $this );
+		new Echo_UI_Toastr_Updater();
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );

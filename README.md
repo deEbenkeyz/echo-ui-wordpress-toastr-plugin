@@ -6,6 +6,12 @@ WordPress wrapper for [Echo UI](https://github.com/deEbenkeyz/echo-ui), a framew
 
 Copy this folder into `wp-content/plugins/echo-ui-wordpress-toastr-plugin`, then activate **Echo UI Toasts** in WordPress.
 
+## Updates
+
+New versions appear on the WordPress **Plugins** screen like any other plugin, including **Enable auto-updates**. Versions up to 0.4.0 have no update check, so the first version with it has to be installed by hand.
+
+WordPress decides when to check. The plugin then reads `update.json` from the latest GitHub release. The check does not include your site's address. WordPress does send it when it downloads an update, as it does for every plugin.
+
 ## PHP usage
 
 ```php
