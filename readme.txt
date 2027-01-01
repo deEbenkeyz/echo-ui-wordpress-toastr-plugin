@@ -4,7 +4,7 @@ Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -84,5 +84,5 @@ New: confirmation dialogs (shortcode, data-echo-confirm attribute, PHP and JavaS
 
 Fixed: links such as "View cart" were missing from toasts shown on page load, a second success or error message was dropped, toasts could get stuck after a touch scroll, one toast with its own position moved all later ones, and admin alerts could appear in the public site's history. Timers now pause on keyboard focus, text contrast is better, and messages still show when JavaScript is off. The settings page no longer overflows on medium and small screens.
 
-= Unreleased =
+= 0.4.0 =
 New: Rules. Show a toast or a dialog when something happens on your site, with ready-made examples to start from and no code.
