@@ -4,7 +4,7 @@ Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -43,6 +43,10 @@ AJAX and REST JSON responses can include `toast` or `toasts` payloads. Public fr
 == Settings ==
 
 The Echo UI settings page lets administrators customize admin/frontend visibility, toast position, maximum visible toasts, animations, appearance, per-type durations, sounds, toast history, confirmation dialogs, a site dialog visitors are asked to accept, and where assets load.
+
+== Updates ==
+
+The plugin checks its GitHub releases (github.com) for new versions when WordPress looks for plugin updates, and WordPress downloads updates from there. The check does not include your site's address; WordPress does send it when downloading an update, as it does for every plugin.
 
 == Rules ==
 
@@ -86,3 +90,6 @@ Fixed: links such as "View cart" were missing from toasts shown on page load, a 
 
 = 0.4.0 =
 New: Rules. Show a toast or a dialog when something happens on your site, with ready-made examples to start from and no code.
+
+= 0.5.0 =
+New: updates. New versions now appear on the Plugins screen, and you can turn on auto-updates. Install this version by hand one last time.

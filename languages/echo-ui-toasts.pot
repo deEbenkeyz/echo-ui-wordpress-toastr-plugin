@@ -2,22 +2,22 @@
 # This file is distributed under the MIT.
 msgid ""
 msgstr ""
-"Project-Id-Version: Echo UI Toasts 0.4.0\n"
+"Project-Id-Version: Echo UI Toasts 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/echo-ui-toasts\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T15:41:08+01:00\n"
+"POT-Creation-Date: 2027-01-01T17:05:25+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: echo-ui-toasts\n"
 
 #. Plugin Name of the plugin
 #: echo-ui-wordpress-toastr-plugin.php:3
-#: includes/class-echo-ui-toastr-plugin.php:640
-#: includes/class-echo-ui-toastr-plugin.php:650
+#: includes/class-echo-ui-toastr-plugin.php:641
+#: includes/class-echo-ui-toastr-plugin.php:651
 msgid "Echo UI Toasts"
 msgstr ""
 
@@ -41,7 +41,7 @@ msgid "Neutral"
 msgstr ""
 
 #: includes/class-echo-ui-toastr-dialogs.php:48
-#: includes/class-echo-ui-toastr-plugin.php:1411
+#: includes/class-echo-ui-toastr-plugin.php:1412
 #: includes/class-echo-ui-toastr-rules.php:424
 msgid "Warning"
 msgstr ""
@@ -115,7 +115,7 @@ msgid "Working…"
 msgstr ""
 
 #: includes/class-echo-ui-toastr-dialogs.php:108
-#: includes/class-echo-ui-toastr-plugin.php:529
+#: includes/class-echo-ui-toastr-plugin.php:530
 msgid "Done"
 msgstr ""
 
@@ -124,720 +124,720 @@ msgid "That did not go through. Try again."
 msgstr ""
 
 #: includes/class-echo-ui-toastr-dialogs.php:199
-#: includes/class-echo-ui-toastr-plugin.php:1039
-#: includes/class-echo-ui-toastr-plugin.php:1357
+#: includes/class-echo-ui-toastr-plugin.php:1040
+#: includes/class-echo-ui-toastr-plugin.php:1358
 msgid "Accept"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:524
+#: includes/class-echo-ui-toastr-plugin.php:525
 msgid "Dismiss notification"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:525
+#: includes/class-echo-ui-toastr-plugin.php:526
 msgid "Alert history"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:526
+#: includes/class-echo-ui-toastr-plugin.php:527
 msgid "Alerts this session"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:527
+#: includes/class-echo-ui-toastr-plugin.php:528
 msgid "Clear"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:528
+#: includes/class-echo-ui-toastr-plugin.php:529
 msgid "Working"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:530
+#: includes/class-echo-ui-toastr-plugin.php:531
 msgid "Could not finish"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:531
+#: includes/class-echo-ui-toastr-plugin.php:532
 msgid "Close"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:532
+#: includes/class-echo-ui-toastr-plugin.php:533
 msgid "Retry"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:533
+#: includes/class-echo-ui-toastr-plugin.php:534
 msgid "OK"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:612
-#: includes/class-echo-ui-toastr-plugin.php:650
+#: includes/class-echo-ui-toastr-plugin.php:613
+#: includes/class-echo-ui-toastr-plugin.php:651
 msgid "Settings"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:641
+#: includes/class-echo-ui-toastr-plugin.php:642
 msgid "Echo UI"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:847
-#: includes/class-echo-ui-toastr-plugin.php:1361
+#: includes/class-echo-ui-toastr-plugin.php:848
+#: includes/class-echo-ui-toastr-plugin.php:1362
 msgid "Settings saved"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:849
-#: includes/class-echo-ui-toastr-plugin.php:1361
+#: includes/class-echo-ui-toastr-plugin.php:850
+#: includes/class-echo-ui-toastr-plugin.php:1362
 msgid "Echo UI defaults are now live."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:861
+#: includes/class-echo-ui-toastr-plugin.php:862
 #: includes/class-echo-ui-toastr-rules.php:604
 msgid "Onkyer Studio Labs · Echo UI"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:862
+#: includes/class-echo-ui-toastr-plugin.php:863
 msgid "Notification Center"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:863
+#: includes/class-echo-ui-toastr-plugin.php:864
 msgid "Choose where toasts appear, how long they stay, and what visitors can look back on. The preview updates as you change settings."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:872
+#: includes/class-echo-ui-toastr-plugin.php:873
 msgid "Settings sections"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:881
+#: includes/class-echo-ui-toastr-plugin.php:882
 msgid "Where toasts show"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:882
+#: includes/class-echo-ui-toastr-plugin.php:883
 msgid "Turn notifications on or off for each side of your site."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:884
+#: includes/class-echo-ui-toastr-plugin.php:885
 msgid "WP admin dashboard"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:884
+#: includes/class-echo-ui-toastr-plugin.php:885
 msgid "Operational notices for editors and administrators."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:885
+#: includes/class-echo-ui-toastr-plugin.php:886
 msgid "Admin notices as toasts"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:885
+#: includes/class-echo-ui-toastr-plugin.php:886
 msgid "Also show WordPress status messages, like \"Settings saved\", as toasts. Promotional banners are left alone."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:886
+#: includes/class-echo-ui-toastr-plugin.php:887
 msgid "Public frontend"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:886
+#: includes/class-echo-ui-toastr-plugin.php:887
 msgid "Visitor-safe notices for visitors and logged-in users."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:889
+#: includes/class-echo-ui-toastr-plugin.php:890
 msgid "WooCommerce notices as toasts"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:889
+#: includes/class-echo-ui-toastr-plugin.php:890
 msgid "Show cart, checkout, and account messages as toasts instead of inline banners. Links like \"View cart\" become a toast button."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:898
+#: includes/class-echo-ui-toastr-plugin.php:899
 msgid "Position and motion"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:899
+#: includes/class-echo-ui-toastr-plugin.php:900
 msgid "Defaults for every toast. Individual toasts can override them."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:900
+#: includes/class-echo-ui-toastr-plugin.php:901
 msgid "Screen position"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:910
+#: includes/class-echo-ui-toastr-plugin.php:911
 msgid "Position on phones"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:911
+#: includes/class-echo-ui-toastr-plugin.php:912
 msgid "Same as above"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:914
+#: includes/class-echo-ui-toastr-plugin.php:915
 msgid "Enter animation"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:918
+#: includes/class-echo-ui-toastr-plugin.php:919
 msgid "Exit animation"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:922
+#: includes/class-echo-ui-toastr-plugin.php:923
 msgid "Animation speed"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:928
 #: includes/class-echo-ui-toastr-plugin.php:929
+#: includes/class-echo-ui-toastr-plugin.php:930
 msgid "Maximum visible toasts"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:930
+#: includes/class-echo-ui-toastr-plugin.php:931
 msgid "Extra toasts wait in a queue until there is room."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:935
-#: includes/class-echo-ui-toastr-plugin.php:1228
+#: includes/class-echo-ui-toastr-plugin.php:936
+#: includes/class-echo-ui-toastr-plugin.php:1229
 msgid "Appearance"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:936
+#: includes/class-echo-ui-toastr-plugin.php:937
 msgid "Match toasts and dialogs to your brand. The preview shows the real thing."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:939
+#: includes/class-echo-ui-toastr-plugin.php:940
 msgid "Color theme"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:943
+#: includes/class-echo-ui-toastr-plugin.php:944
 msgid "Toast style"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:947
+#: includes/class-echo-ui-toastr-plugin.php:948
 msgid "Width"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:948
+#: includes/class-echo-ui-toastr-plugin.php:949
 msgid "Corner radius"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:949
+#: includes/class-echo-ui-toastr-plugin.php:950
 msgid "Gap from the top"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:950
+#: includes/class-echo-ui-toastr-plugin.php:951
 msgid "Gap from the bottom"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:953
+#: includes/class-echo-ui-toastr-plugin.php:954
 msgid "Accent colors"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:962
+#: includes/class-echo-ui-toastr-plugin.php:963
 msgid "Time-left line"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:962
+#: includes/class-echo-ui-toastr-plugin.php:963
 msgid "A thin line that shrinks until the toast closes."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:966
+#: includes/class-echo-ui-toastr-plugin.php:967
 msgid "How long each type stays"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:967
+#: includes/class-echo-ui-toastr-plugin.php:968
 msgid "Set time in milliseconds. Enter 0 to keep a toast open until it is dismissed."
 msgstr ""
 
 #. translators: %s: toast type label.
-#: includes/class-echo-ui-toastr-plugin.php:975
+#: includes/class-echo-ui-toastr-plugin.php:976
 #, php-format
 msgid "%s duration"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:986
-#: includes/class-echo-ui-toastr-plugin.php:1230
+#: includes/class-echo-ui-toastr-plugin.php:987
+#: includes/class-echo-ui-toastr-plugin.php:1231
 msgid "Sound and history"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:987
+#: includes/class-echo-ui-toastr-plugin.php:988
 msgid "Add subtle audio feedback and let people reopen toasts they missed."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:988
+#: includes/class-echo-ui-toastr-plugin.php:989
 msgid "Play notification sounds"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:988
+#: includes/class-echo-ui-toastr-plugin.php:989
 msgid "A short, quiet tone when a toast appears."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:990
+#: includes/class-echo-ui-toastr-plugin.php:991
 msgid "Volume"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:993
+#: includes/class-echo-ui-toastr-plugin.php:994
 msgid "Test"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:995
+#: includes/class-echo-ui-toastr-plugin.php:996
 msgid "Range 0 to 0.2. Kept low on purpose."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:996
+#: includes/class-echo-ui-toastr-plugin.php:997
 msgid "Types that play a sound"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:999
+#: includes/class-echo-ui-toastr-plugin.php:1000
 msgid "Toast history"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:999
+#: includes/class-echo-ui-toastr-plugin.php:1000
 msgid "Let users reopen recent important toasts."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1002
 #: includes/class-echo-ui-toastr-plugin.php:1003
+#: includes/class-echo-ui-toastr-plugin.php:1004
 msgid "History limit"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1004
+#: includes/class-echo-ui-toastr-plugin.php:1005
 msgid "Maximum stored items per session."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1006
+#: includes/class-echo-ui-toastr-plugin.php:1007
 msgid "Types saved to history"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1012
+#: includes/class-echo-ui-toastr-plugin.php:1013
 msgid "Confirmation dialogs"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1013
+#: includes/class-echo-ui-toastr-plugin.php:1014
 msgid "Default wording for dialogs that ask before something happens. Leave a field empty to use the built-in, translated text."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1017
-#: includes/class-echo-ui-toastr-plugin.php:1032
+#: includes/class-echo-ui-toastr-plugin.php:1018
+#: includes/class-echo-ui-toastr-plugin.php:1033
 #: includes/class-echo-ui-toastr-rules.php:707
 msgid "Title"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1018
+#: includes/class-echo-ui-toastr-plugin.php:1019
 msgid "Confirm button"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1019
+#: includes/class-echo-ui-toastr-plugin.php:1020
 msgid "Cancel button"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1022
+#: includes/class-echo-ui-toastr-plugin.php:1023
 msgid "Add one to any page with a shortcode:"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1024
+#: includes/class-echo-ui-toastr-plugin.php:1025
 msgid "Preview dialog"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1028
-#: includes/class-echo-ui-toastr-plugin.php:1232
+#: includes/class-echo-ui-toastr-plugin.php:1029
+#: includes/class-echo-ui-toastr-plugin.php:1233
 msgid "Site dialog"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1029
+#: includes/class-echo-ui-toastr-plugin.php:1030
 msgid "A message that opens by itself and asks visitors to accept: terms, an age check, a notice. It is not a cookie-consent tool: it does not block scripts or keep a record of who agreed."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1030
+#: includes/class-echo-ui-toastr-plugin.php:1031
 msgid "Show the site dialog"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1030
+#: includes/class-echo-ui-toastr-plugin.php:1031
 msgid "Needs a title, and the public frontend switched on."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1034
+#: includes/class-echo-ui-toastr-plugin.php:1035
 #: includes/class-echo-ui-toastr-rules.php:711
 msgid "Message"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1039
+#: includes/class-echo-ui-toastr-plugin.php:1040
 msgid "Accept button"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1040
+#: includes/class-echo-ui-toastr-plugin.php:1041
 msgid "Decline button"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1040
+#: includes/class-echo-ui-toastr-plugin.php:1041
 #: includes/class-echo-ui-toastr-rules.php:719
 msgid "Empty hides it"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1041
+#: includes/class-echo-ui-toastr-plugin.php:1042
 msgid "Link text"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1041
+#: includes/class-echo-ui-toastr-plugin.php:1042
 msgid "Read the terms"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1042
+#: includes/class-echo-ui-toastr-plugin.php:1043
 msgid "Link address"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1043
+#: includes/class-echo-ui-toastr-plugin.php:1044
 msgid "Send people who decline to"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1043
+#: includes/class-echo-ui-toastr-plugin.php:1044
 msgid "Empty just closes the dialog"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1046
+#: includes/class-echo-ui-toastr-plugin.php:1047
 msgid "Tone"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1050
+#: includes/class-echo-ui-toastr-plugin.php:1051
 msgid "How often"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1054
+#: includes/class-echo-ui-toastr-plugin.php:1055
 msgid "Who sees it"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1058
+#: includes/class-echo-ui-toastr-plugin.php:1059
 msgid "Where it shows"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1062
+#: includes/class-echo-ui-toastr-plugin.php:1063
 #: includes/class-echo-ui-toastr-rules.php:693
 msgid "Page or post IDs"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1064
+#: includes/class-echo-ui-toastr-plugin.php:1065
 msgid "Wait before opening"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1066
+#: includes/class-echo-ui-toastr-plugin.php:1067
 msgid "Changing the title, message or link asks everyone again. Closing with Esc counts as declining."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1067
+#: includes/class-echo-ui-toastr-plugin.php:1068
 msgid "Preview site dialog"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1072
-#: includes/class-echo-ui-toastr-plugin.php:1233
-#: includes/class-echo-ui-toastr-plugin.php:1413
+#: includes/class-echo-ui-toastr-plugin.php:1073
+#: includes/class-echo-ui-toastr-plugin.php:1234
+#: includes/class-echo-ui-toastr-plugin.php:1414
 msgid "Loading"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1073
+#: includes/class-echo-ui-toastr-plugin.php:1074
 msgid "Control what the plugin adds to your pages."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1074
+#: includes/class-echo-ui-toastr-plugin.php:1075
 msgid "Load on the public site"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1076
+#: includes/class-echo-ui-toastr-plugin.php:1077
 msgid "\"Only when a page needs it\" covers toasts from PHP, shortcodes, the site dialog and WooCommerce pages. Choose \"On every page\" if your own JavaScript shows toasts."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1077
+#: includes/class-echo-ui-toastr-plugin.php:1078
 msgid "Show toasts from AJAX and REST"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1077
+#: includes/class-echo-ui-toastr-plugin.php:1078
 msgid "Watch this site's own JSON responses for a toast object. Other domains are ignored."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1081
+#: includes/class-echo-ui-toastr-plugin.php:1082
 msgid "Developer reference"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1082
+#: includes/class-echo-ui-toastr-plugin.php:1083
 msgid "AJAX and REST responses can include a toast object. Use the frontend context for visitor-facing messages."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1084
-#: includes/class-echo-ui-toastr-plugin.php:1339
+#: includes/class-echo-ui-toastr-plugin.php:1085
+#: includes/class-echo-ui-toastr-plugin.php:1340
 msgid "Frontend"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1085
-#: includes/class-echo-ui-toastr-plugin.php:1338
+#: includes/class-echo-ui-toastr-plugin.php:1086
+#: includes/class-echo-ui-toastr-plugin.php:1339
 msgid "Admin"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1088
-#: includes/class-echo-ui-toastr-plugin.php:1353
+#: includes/class-echo-ui-toastr-plugin.php:1089
+#: includes/class-echo-ui-toastr-plugin.php:1354
 msgid "Copy snippet"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1094
+#: includes/class-echo-ui-toastr-plugin.php:1095
 msgid "Live preview"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1096
+#: includes/class-echo-ui-toastr-plugin.php:1097
 msgid "Test stack"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1097
+#: includes/class-echo-ui-toastr-plugin.php:1098
 msgid "Play toast"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1110
+#: includes/class-echo-ui-toastr-plugin.php:1111
 msgid "Preview uses your real timings"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1112
+#: includes/class-echo-ui-toastr-plugin.php:1113
 msgid "Preview type"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1122
-#: includes/class-echo-ui-toastr-plugin.php:1352
+#: includes/class-echo-ui-toastr-plugin.php:1123
+#: includes/class-echo-ui-toastr-plugin.php:1353
 #: includes/class-echo-ui-toastr-rules.php:571
 #: includes/class-echo-ui-toastr-rules.php:641
 msgid "All changes saved"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1124
+#: includes/class-echo-ui-toastr-plugin.php:1125
 msgid "Reset to defaults"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1125
+#: includes/class-echo-ui-toastr-plugin.php:1126
 msgid "Save Echo UI settings"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1141
+#: includes/class-echo-ui-toastr-plugin.php:1142
 msgid "Auto"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1142
-#: includes/class-echo-ui-toastr-plugin.php:1442
+#: includes/class-echo-ui-toastr-plugin.php:1143
+#: includes/class-echo-ui-toastr-plugin.php:1443
 msgid "Dark"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1143
-#: includes/class-echo-ui-toastr-plugin.php:1441
+#: includes/class-echo-ui-toastr-plugin.php:1144
+#: includes/class-echo-ui-toastr-plugin.php:1442
 msgid "Light"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1146
+#: includes/class-echo-ui-toastr-plugin.php:1147
 msgid "Settings page theme"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1226
+#: includes/class-echo-ui-toastr-plugin.php:1227
 #: includes/class-echo-ui-toastr-rules.php:692
 msgid "Where"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1227
+#: includes/class-echo-ui-toastr-plugin.php:1228
 msgid "Position"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1229
+#: includes/class-echo-ui-toastr-plugin.php:1230
 msgid "Timing"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1231
+#: includes/class-echo-ui-toastr-plugin.php:1232
 msgid "Dialogs"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1234
+#: includes/class-echo-ui-toastr-plugin.php:1235
 msgid "Developers"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1291
+#: includes/class-echo-ui-toastr-plugin.php:1292
 msgid "Decrease"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1293
+#: includes/class-echo-ui-toastr-plugin.php:1294
 msgid "Increase"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1340
+#: includes/class-echo-ui-toastr-plugin.php:1341
 msgid "On"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1341
+#: includes/class-echo-ui-toastr-plugin.php:1342
 msgid "Off"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1342
+#: includes/class-echo-ui-toastr-plugin.php:1343
 msgid "Stack"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1344
+#: includes/class-echo-ui-toastr-plugin.php:1345
 msgid "Stays until dismissed"
 msgstr ""
 
 #. translators: %s: duration in seconds, e.g. "4" or "1.5".
-#: includes/class-echo-ui-toastr-plugin.php:1346
+#: includes/class-echo-ui-toastr-plugin.php:1347
 #, php-format
 msgid "%s s"
 msgstr ""
 
 #. translators: %d: number of toasts on screen in the preview.
-#: includes/class-echo-ui-toastr-plugin.php:1348
+#: includes/class-echo-ui-toastr-plugin.php:1349
 #, php-format
 msgid "%d visible"
 msgstr ""
 
 #. translators: 1: number of toasts on screen, 2: number of toasts waiting in the queue.
-#: includes/class-echo-ui-toastr-plugin.php:1350
+#: includes/class-echo-ui-toastr-plugin.php:1351
 #, php-format
 msgid "%1$d visible · %2$d queued"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1351
+#: includes/class-echo-ui-toastr-plugin.php:1352
 #: includes/class-echo-ui-toastr-rules.php:570
 msgid "You have unsaved changes"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1354
+#: includes/class-echo-ui-toastr-plugin.php:1355
 msgid "Copied"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1355
+#: includes/class-echo-ui-toastr-plugin.php:1356
 msgid "Copy failed"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1356
+#: includes/class-echo-ui-toastr-plugin.php:1357
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1358
+#: includes/class-echo-ui-toastr-plugin.php:1359
 msgid "This is how your confirmation dialogs look."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1359
+#: includes/class-echo-ui-toastr-plugin.php:1360
 msgid "Your title goes here"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1363
+#: includes/class-echo-ui-toastr-plugin.php:1364
 msgid "Saved"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1363
+#: includes/class-echo-ui-toastr-plugin.php:1364
 msgid "Your changes are live."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1364
+#: includes/class-echo-ui-toastr-plugin.php:1365
 msgid "Could not save"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1364
+#: includes/class-echo-ui-toastr-plugin.php:1365
 msgid "Check the form and try again."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1365
+#: includes/class-echo-ui-toastr-plugin.php:1366
 msgid "Low stock"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1365
+#: includes/class-echo-ui-toastr-plugin.php:1366
 msgid "Only 3 items left."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1366
+#: includes/class-echo-ui-toastr-plugin.php:1367
 msgid "Order status updated"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1366
+#: includes/class-echo-ui-toastr-plugin.php:1367
 msgid "A concise message appears here."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1367
+#: includes/class-echo-ui-toastr-plugin.php:1368
 msgid "Uploading files"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1367
+#: includes/class-echo-ui-toastr-plugin.php:1368
 msgid "This stays until it finishes."
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1409
+#: includes/class-echo-ui-toastr-plugin.php:1410
 #: includes/class-echo-ui-toastr-rules.php:422
 msgid "Success"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1410
+#: includes/class-echo-ui-toastr-plugin.php:1411
 #: includes/class-echo-ui-toastr-rules.php:423
 msgid "Error"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1412
+#: includes/class-echo-ui-toastr-plugin.php:1413
 #: includes/class-echo-ui-toastr-rules.php:425
 msgid "Info"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1424
+#: includes/class-echo-ui-toastr-plugin.php:1425
 msgid "Top left"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1425
+#: includes/class-echo-ui-toastr-plugin.php:1426
 msgid "Top center"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1426
+#: includes/class-echo-ui-toastr-plugin.php:1427
 msgid "Top right"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1427
+#: includes/class-echo-ui-toastr-plugin.php:1428
 msgid "Bottom left"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1428
+#: includes/class-echo-ui-toastr-plugin.php:1429
 msgid "Bottom center"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1429
+#: includes/class-echo-ui-toastr-plugin.php:1430
 msgid "Bottom right"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1440
+#: includes/class-echo-ui-toastr-plugin.php:1441
 msgid "Match the site"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1443
+#: includes/class-echo-ui-toastr-plugin.php:1444
 msgid "Follow the visitor's device"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1454
+#: includes/class-echo-ui-toastr-plugin.php:1455
 msgid "Glass"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1455
+#: includes/class-echo-ui-toastr-plugin.php:1456
 msgid "Solid"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1456
+#: includes/class-echo-ui-toastr-plugin.php:1457
 msgid "Tinted"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1467
+#: includes/class-echo-ui-toastr-plugin.php:1468
 msgid "On every page"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1468
+#: includes/class-echo-ui-toastr-plugin.php:1469
 msgid "Only when a page needs it"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1479
-#: includes/class-echo-ui-toastr-plugin.php:1519
+#: includes/class-echo-ui-toastr-plugin.php:1480
+#: includes/class-echo-ui-toastr-plugin.php:1520
 msgid "Slide"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1480
-#: includes/class-echo-ui-toastr-plugin.php:1518
+#: includes/class-echo-ui-toastr-plugin.php:1481
+#: includes/class-echo-ui-toastr-plugin.php:1519
 msgid "Fade"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1481
-#: includes/class-echo-ui-toastr-plugin.php:1520
+#: includes/class-echo-ui-toastr-plugin.php:1482
+#: includes/class-echo-ui-toastr-plugin.php:1521
 msgid "Pop"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1482
+#: includes/class-echo-ui-toastr-plugin.php:1483
 msgid "Drop"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1494
+#: includes/class-echo-ui-toastr-plugin.php:1495
 msgid "Fast"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1499
+#: includes/class-echo-ui-toastr-plugin.php:1500
 msgid "Normal"
 msgstr ""
 
-#: includes/class-echo-ui-toastr-plugin.php:1504
+#: includes/class-echo-ui-toastr-plugin.php:1505
 msgid "Relaxed"
 msgstr ""
 
@@ -1157,4 +1157,8 @@ msgstr ""
 
 #: includes/class-echo-ui-toastr-rules.php:724
 msgid "Duplicate"
+msgstr ""
+
+#: includes/class-echo-ui-toastr-updater.php:133
+msgid "The update could not be moved into the plugin folder."
 msgstr ""

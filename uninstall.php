@@ -30,6 +30,8 @@ if ( is_multisite() ) {
 	delete_option( 'echo_ui_toasts_rules' );
 }
 
+delete_site_transient( 'echo_ui_toasts_release' );
+
 // User meta is shared by every site in a network.
 delete_metadata( 'user', 0, '_echo_ui_toasts_flash', '', true );
 delete_metadata( 'user', 0, '_echo_ui_toasts_login', '', true );
