@@ -4,7 +4,7 @@ Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -91,5 +91,5 @@ Fixed: links such as "View cart" were missing from toasts shown on page load, a 
 = 0.4.0 =
 New: Rules. Show a toast or a dialog when something happens on your site, with ready-made examples to start from and no code.
 
-= Unreleased =
+= 0.5.0 =
 New: updates. New versions now appear on the Plugins screen, and you can turn on auto-updates. Install this version by hand one last time.
