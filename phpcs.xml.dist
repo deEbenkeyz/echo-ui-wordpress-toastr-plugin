@@ -32,7 +32,7 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="echo_ui_toast"/>
+				<element value="echo_ui"/>
 				<element value="Echo_UI_Toast"/>
 				<element value="ECHO_UI_TOASTS"/>
 			</property>

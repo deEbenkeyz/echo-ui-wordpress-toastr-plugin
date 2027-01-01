@@ -94,4 +94,44 @@ class SanitizeOptionsTest extends TestCase {
 		$this->assertSame( array( 'success', 'error', 'warning' ), $clean['history_types'] );
 		$this->assertSame( array(), $clean['sound_types'], 'A non-array value is rejected.' );
 	}
+
+	public function test_appearance_values_cannot_break_out_of_css() {
+		$clean = $this->plugin->sanitize_options(
+			array(
+				'color_error'  => 'red;}</style><script>',
+				'color_info'   => '#ABCDEF',
+				'toast_width'  => '9999',
+				'toast_radius' => '4px;}body{display:none',
+			)
+		);
+
+		$this->assertSame( '#f43f5e', $clean['color_error'] );
+		$this->assertSame( '#abcdef', $clean['color_info'] );
+		$this->assertSame( 560, $clean['toast_width'] );
+		$this->assertSame( 4, $clean['toast_radius'] );
+	}
+
+	public function test_site_dialog_fields() {
+		$clean = $this->plugin->sanitize_options(
+			array(
+				'site_dialog_title'       => '<b>Terms</b>',
+				'site_dialog_body'        => "One\r\nTwo",
+				'site_dialog_decline_url' => 'javascript:alert(1)',
+				'site_dialog_ids'         => '12, abc 48,,0',
+				'site_dialog_repeat'      => 'hourly',
+			)
+		);
+
+		$this->assertSame( 'Terms', $clean['site_dialog_title'] );
+		$this->assertSame( "One\nTwo", $clean['site_dialog_body'] );
+		$this->assertSame( '', $clean['site_dialog_decline_url'] );
+		$this->assertSame( '12, 48', $clean['site_dialog_ids'] );
+		$this->assertSame( 'once', $clean['site_dialog_repeat'] );
+	}
+
+	public function test_every_default_survives_sanitizing() {
+		$defaults = $this->call( 'default_options' );
+
+		$this->assertSame( $defaults, $this->plugin->sanitize_options( $defaults ) );
+	}
 }

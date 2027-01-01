@@ -1,14 +1,14 @@
 === Echo UI Toasts ===
 Contributors: onkyer-studio-labs
-Tags: toast, notifications, toastr, alerts
+Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-WordPress wrapper for Echo UI toast notifications.
+Toast notifications and confirmation dialogs for WP Admin, WooCommerce, and the public site.
 
 == Description ==
 
@@ -30,11 +30,19 @@ Render a trigger button:
 
 `[echo_ui_toast label="Show toast" type="info" title="Heads up"]`
 
+Ask before a link is followed:
+
+`[echo_ui_confirm url="/leave" label="Leave group" title="Leave this group?" action="Leave" tone="danger"]`
+
+Save a toast for the next page, before a redirect:
+
+`echo_ui_flash_toast( 'success', 'Import started' );`
+
 AJAX and REST JSON responses can include `toast` or `toasts` payloads. Public frontend payloads should use `context: "frontend"` or `context: "public"`.
 
 == Settings ==
 
-The Echo UI settings page lets administrators customize admin/frontend visibility, toast position, maximum visible toasts, animations, per-type durations, sounds, and toast history.
+The Echo UI settings page lets administrators customize admin/frontend visibility, toast position, maximum visible toasts, animations, appearance, per-type durations, sounds, toast history, confirmation dialogs, a site dialog visitors are asked to accept, and where assets load.
 
 == Changelog ==
 
@@ -64,3 +72,10 @@ WooCommerce Cart and Checkout block notices now show as toasts. New Animation sp
 
 = 0.2.1 =
 Long toast descriptions are clamped by default and reveal on hover, focus, or click. Settings dropdowns now progressively enhance with Select2/SelectWoo when that library is present.
+
+= 0.3.0 =
+Security: fixed a cross-site scripting hole where a post by a Contributor, or a JSON response from any domain, could run a script through a toast icon. WooCommerce block notices are now parsed safely too. Only responses from your own site can show toasts. Please update.
+
+New: confirmation dialogs (shortcode, data-echo-confirm attribute, PHP and JavaScript), a site dialog that asks visitors to accept a message, toasts that survive a redirect, appearance settings (theme, style, size, gaps, colors), a separate position for phones, and an option to load assets only where needed. Updated to Echo UI 0.2.0.
+
+Fixed: links such as "View cart" were missing from toasts shown on page load, a second success or error message was dropped, toasts could get stuck after a touch scroll, one toast with its own position moved all later ones, and admin alerts could appear in the public site's history. Timers now pause on keyboard focus, text contrast is better, and messages still show when JavaScript is off. The settings page no longer overflows on medium and small screens.
