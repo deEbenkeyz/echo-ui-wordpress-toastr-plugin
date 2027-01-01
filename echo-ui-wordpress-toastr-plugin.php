@@ -25,6 +25,7 @@ define( 'ECHO_UI_TOASTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ECHO_UI_TOASTS_URL', plugin_dir_url( __FILE__ ) );
 
 require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-dialogs.php';
+require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-rules.php';
 require_once ECHO_UI_TOASTS_DIR . 'includes/class-echo-ui-toastr-plugin.php';
 
 register_activation_hook( __FILE__, array( 'Echo_UI_Toastr_Plugin', 'activate' ) );

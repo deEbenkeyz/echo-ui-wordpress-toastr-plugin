@@ -61,6 +61,13 @@ class Echo_UI_Toastr_Plugin {
 	private $dialogs;
 
 	/**
+	 * No-code rules.
+	 *
+	 * @var Echo_UI_Toastr_Rules
+	 */
+	private $rules;
+
+	/**
 	 * Get the singleton instance.
 	 *
 	 * @return Echo_UI_Toastr_Plugin
@@ -92,6 +99,7 @@ class Echo_UI_Toastr_Plugin {
 	 */
 	private function __construct() {
 		$this->dialogs = new Echo_UI_Toastr_Dialogs( $this );
+		$this->rules   = new Echo_UI_Toastr_Rules( $this );
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
@@ -194,6 +202,15 @@ class Echo_UI_Toastr_Plugin {
 			);
 		}
 
+		if ( Echo_UI_Toastr_Rules::is_screen() ) {
+			if ( ! wp_style_is( self::STYLE_ADMIN, 'registered' ) ) {
+				$this->register_assets();
+			}
+
+			wp_enqueue_style( self::STYLE_ADMIN );
+			$this->rules->enqueue_screen_assets();
+		}
+
 		if ( $this->admin_enabled() && $this->can_show_admin_toasts() ) {
 			$this->enqueue_assets( 'admin' );
 		}
@@ -217,7 +234,7 @@ class Echo_UI_Toastr_Plugin {
 	 */
 	private function needs_frontend_assets() {
 		$options = $this->get_options();
-		$needed  = 'always' === $options['load_mode'] || null !== $this->dialogs->site_dialog();
+		$needed  = 'always' === $options['load_mode'] || null !== $this->dialogs->site_dialog() || $this->rules->for_request();
 
 		// The Cart and Checkout blocks add notices in the browser, after PHP is done.
 		if ( ! $needed && function_exists( 'is_woocommerce' ) && $this->woocommerce_toasts_enabled() ) {
@@ -502,6 +519,7 @@ class Echo_UI_Toastr_Plugin {
 			'historyScope'   => substr( wp_hash( $context . get_current_user_id() ), 0, 12 ),
 			'dialog'         => $this->dialogs->defaults(),
 			'siteDialog'     => $this->dialogs->site_dialog(),
+			'rules'          => $this->rules->for_request(),
 			'i18n'           => array(
 				'dismiss'      => __( 'Dismiss notification', 'echo-ui-toasts' ),
 				'history'      => __( 'Alert history', 'echo-ui-toasts' ),
@@ -512,6 +530,7 @@ class Echo_UI_Toastr_Plugin {
 				'failed'       => __( 'Could not finish', 'echo-ui-toasts' ),
 				'close'        => __( 'Close', 'echo-ui-toasts' ),
 				'retry'        => __( 'Retry', 'echo-ui-toasts' ),
+				'ok'           => __( 'OK', 'echo-ui-toasts' ),
 			),
 			/**
 			 * Filters other origins whose JSON responses may show toasts, e.g. https://api.example.com.
@@ -564,7 +583,7 @@ class Echo_UI_Toastr_Plugin {
 	 * @return string
 	 */
 	public function admin_body_class( $classes ) {
-		if ( ! $this->is_settings_screen() ) {
+		if ( ! $this->is_settings_screen() && ! Echo_UI_Toastr_Rules::is_screen() ) {
 			return $classes;
 		}
 
@@ -626,6 +645,9 @@ class Echo_UI_Toastr_Plugin {
 			'dashicons-megaphone',
 			80
 		);
+
+		// WordPress repeats the menu name as the first submenu item; say what it is instead.
+		add_submenu_page( self::SETTINGS_SLUG, __( 'Echo UI Toasts', 'echo-ui-toasts' ), __( 'Settings', 'echo-ui-toasts' ), 'manage_options', self::SETTINGS_SLUG );
 	}
 
 	/**
@@ -1717,7 +1739,7 @@ class Echo_UI_Toastr_Plugin {
 	 *
 	 * @return bool
 	 */
-	private function frontend_enabled() {
+	public function frontend_enabled() {
 		$options = $this->get_options();
 		return ! empty( $options['enable_frontend'] );
 	}

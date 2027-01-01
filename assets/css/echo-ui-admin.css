@@ -813,6 +813,128 @@ body.echo-ui-settings-screen #wpfooter {
 	border-radius: 8px;
 }
 
+/* Rules */
+/* Keep a focused field clear of the fixed save bar. */
+.echo-ui-rules .nr-field :is(input, select, textarea) {
+	scroll-margin: 60px 0 120px;
+}
+
+.echo-ui-rules .nr-warn {
+	border-color: var(--nc-warning);
+}
+
+.echo-ui-rules .nr-warn a {
+	color: var(--nc-brand);
+}
+
+.echo-ui-rules {
+	max-width: 860px;
+}
+
+.echo-ui-nc [hidden] {
+	display: none !important;
+}
+
+.echo-ui-rules .nr-rule {
+	padding: 0;
+}
+
+.echo-ui-rules .nr-head {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	padding-right: 22px;
+}
+
+.echo-ui-rules .nr-toggle {
+	flex: 1;
+	min-width: 0;
+	padding: 16px 0 16px 22px;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	background: none;
+	border: 0;
+	border-radius: 12px;
+	cursor: pointer;
+}
+
+.echo-ui-rules .nr-toggle > span {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.echo-ui-rules .nr-title {
+	font-weight: 600;
+}
+
+.echo-ui-rules .nr-title::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-inline-end: 10px;
+	border: solid var(--nc-mute);
+	border-width: 0 2px 2px 0;
+	transform: translateY(-2px) rotate(-45deg);
+}
+
+.echo-ui-rules [aria-expanded="true"] .nr-title::before {
+	transform: translateY(-3px) rotate(45deg);
+}
+
+.echo-ui-rules .nr-summary {
+	margin-inline-start: 18px;
+}
+
+.echo-ui-rules .nr-off .nr-toggle {
+	opacity: 0.6;
+}
+
+.echo-ui-rules .nr-body {
+	padding: 4px 22px 20px;
+	border-top: 1px solid var(--nc-line);
+}
+
+.echo-ui-rules .nr-body h3 {
+	margin: 18px 0 10px;
+	font-size: 14px;
+	color: var(--nc-brand);
+}
+
+.echo-ui-rules .nr-help {
+	margin-top: 8px;
+}
+
+.echo-ui-rules .nr-body > .nr-field {
+	margin: 14px 0;
+}
+
+.echo-ui-rules .nr-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+.echo-ui-rules .nr-delete {
+	margin-inline-start: auto;
+	color: var(--nc-error);
+}
+
+.echo-ui-rules .nc-btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.echo-ui-rules .nr-empty {
+	padding: 28px;
+	text-align: center;
+	color: var(--nc-mute);
+	border: 1px dashed var(--nc-line);
+	border-radius: 12px;
+}
+
 /* Save bar: fixed to the viewport, offset past the WP admin menu. */
 .echo-ui-nc .nc-savebar {
 	position: fixed;

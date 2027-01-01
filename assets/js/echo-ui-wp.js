@@ -477,6 +477,15 @@
 		return !!dialog && !dialog.hidden;
 	}
 
+	function whenNoDialog(callback) {
+		if (dialogOpen()) {
+			window.setTimeout(whenNoDialog, 1500, callback);
+			return;
+		}
+
+		callback();
+	}
+
 	function confirmDialog(options) {
 		var given = typeof options === 'string' ? { body: options } : options || {};
 
@@ -603,7 +612,7 @@
 
 	/* ----------------------------------------------------------- Site dialog */
 
-	function siteDialogSeen(config) {
+	function alreadySeen(config) {
 		var day = 86400000;
 		var maxAge = { once: Infinity, month: 30 * day, week: 7 * day }[config.repeat];
 
@@ -619,7 +628,7 @@
 		}
 	}
 
-	function rememberSiteDialog(config) {
+	function markSeen(config) {
 		try {
 			(config.repeat === 'session' ? window.sessionStorage : window.localStorage).setItem(config.key, String(Date.now()));
 		} catch (error) {
@@ -682,16 +691,11 @@
 	window.echoUiSiteDialog = openSiteDialog;
 
 	function scheduleSiteDialog(config) {
-		if (!config || siteDialogSeen(config)) {
+		if (!config || alreadySeen(config)) {
 			return;
 		}
 
-		window.setTimeout(function attempt() {
-			if (dialogOpen()) {
-				window.setTimeout(attempt, 1500);
-				return;
-			}
-
+		window.setTimeout(whenNoDialog, Math.max(0, Number(config.delay) || 0) * 1000, function () {
 			openSiteDialog(config).then(function (accepted) {
 				var leaving = !accepted && config.declineUrl ? httpUrl(config.declineUrl) : '';
 
@@ -705,9 +709,178 @@
 					return;
 				}
 
-				rememberSiteDialog(config);
+				markSeen(config);
 			});
-		}, Math.max(0, Number(config.delay) || 0) * 1000);
+		});
+	}
+
+	/* ----------------------------------------------------------------- Rules */
+
+	function runRule(rule) {
+		var url = rule.url && !rule.preview ? httpUrl(rule.url) : '';
+
+		if (rule.show !== 'dialog') {
+			showData({
+				type: rule.type,
+				title: rule.title,
+				description: rule.body,
+				action: rule.button && rule.url ? { label: rule.button, url: rule.url } : null,
+				context: pageContext
+			}, false);
+			return Promise.resolve(true);
+		}
+
+		return confirmDialog({
+			eyebrow: rule.eyebrow,
+			title: rule.title,
+			body: rule.body,
+			action: rule.button || text('ok', 'OK'),
+			cancel: rule.cancel,
+			tone: rule.tone
+		}).then(function (accepted) {
+			if (accepted && url) {
+				window.location.href = url;
+			}
+
+			return !!accepted;
+		});
+	}
+
+	window.echoUiRunRule = runRule;
+
+	function fireRule(rule) {
+		if (rule.busy || alreadySeen(rule)) {
+			return;
+		}
+
+		if (rule.show !== 'dialog') {
+			markSeen(rule);
+			runRule(rule);
+			return;
+		}
+
+		rule.busy = true;
+		whenNoDialog(function () {
+			// Marked when it opens, so leaving the page without answering still counts.
+			markSeen(rule);
+			runRule(rule).then(function () {
+				rule.busy = false;
+			});
+		});
+	}
+
+	function onIdle(seconds, callback) {
+		var events = ['pointermove', 'pointerdown', 'keydown', 'scroll'];
+		var timer;
+
+		function restart() {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(function () {
+				events.forEach(function (name) {
+					document.removeEventListener(name, restart, true);
+				});
+				callback();
+			}, seconds * 1000);
+		}
+
+		events.forEach(function (name) {
+			document.addEventListener(name, restart, { capture: true, passive: true });
+		});
+		restart();
+	}
+
+	function onScrolled(percent, callback) {
+		function check() {
+			var page = document.documentElement;
+			var room = page.scrollHeight - window.innerHeight;
+
+			// A page too short to scroll has no "halfway down".
+			if (room > 0 && (window.scrollY / room) * 100 >= percent - 0.5) {
+				window.removeEventListener('scroll', check);
+				callback();
+			}
+		}
+
+		window.addEventListener('scroll', check, { passive: true });
+		check();
+	}
+
+	function onExit(callback) {
+		document.addEventListener('mouseout', function leave(event) {
+			if (!event.relatedTarget && event.clientY <= 0) {
+				document.removeEventListener('mouseout', leave);
+				callback();
+			}
+		});
+	}
+
+	// Form and shop plugins announce success with their own events, most of them through jQuery.
+	function onPluginEvents(nativeNames, jqueryNames, callback) {
+		var last = 0;
+
+		function once() {
+			// Some plugins send both kinds for a single action.
+			if (Date.now() - last > 500) {
+				last = Date.now();
+				callback();
+			}
+		}
+
+		nativeNames.forEach(function (name) {
+			document.addEventListener(name, once);
+		});
+		if (window.jQuery) {
+			window.jQuery(document).on(jqueryNames, once);
+		}
+	}
+
+	var triggers = {
+		now: function (rule, fire) {
+			fire();
+		},
+		page: function (rule, fire) {
+			window.setTimeout(fire, rule.value * 1000);
+		},
+		scroll: function (rule, fire) {
+			onScrolled(rule.value, fire);
+		},
+		exit: function (rule, fire) {
+			onExit(fire);
+		},
+		idle: function (rule, fire) {
+			onIdle(rule.value, fire);
+		},
+		click: function (rule, fire) {
+			document.addEventListener('click', function (event) {
+				try {
+					if (event.target.closest(rule.target)) {
+						fire();
+					}
+				} catch (error) {
+					// The owner typed a selector the browser cannot read.
+					return;
+				}
+			});
+		},
+		form: function (rule, fire) {
+			onPluginEvents(['wpcf7mailsent'], 'wpformsAjaxSubmitSuccess gform_confirmation_loaded fluentform_submission_success submit_success', fire);
+		},
+		cart: function (rule, fire) {
+			onPluginEvents(['wc-blocks_added_to_cart'], 'added_to_cart', fire);
+		},
+		event: function (rule, fire) {
+			document.addEventListener(rule.target, fire);
+		}
+	};
+
+	function installRules(rules) {
+		(rules || []).forEach(function (rule) {
+			if (triggers[rule.trigger] && !alreadySeen(rule)) {
+				triggers[rule.trigger](rule, function () {
+					fireRule(rule);
+				});
+			}
+		});
 	}
 
 	/* ------------------------------------------------------------- Appearance */
@@ -787,6 +960,7 @@
 		});
 
 		scheduleSiteDialog(settings.siteDialog);
+		installRules(settings.rules);
 
 		document.dispatchEvent(new CustomEvent('echo-ui-toasts-ready', {
 			detail: {
