@@ -22,6 +22,8 @@ class Echo_UI_Toastr_Plugin {
 	const SCRIPT_ADMIN  = 'echo-ui-toasts-admin';
 	const OPTION_NAME   = 'echo_ui_toasts_options';
 	const SETTINGS_SLUG = 'echo-ui-toasts-dashboard';
+	const FLASH_META    = '_echo_ui_toasts_flash';
+	const FLASH_TTL     = 300;
 
 	/**
 	 * Singleton instance.
@@ -50,6 +52,13 @@ class Echo_UI_Toastr_Plugin {
 	 * @var int|null
 	 */
 	private $notice_buffer_level = null;
+
+	/**
+	 * Dialog features.
+	 *
+	 * @var Echo_UI_Toastr_Dialogs
+	 */
+	private $dialogs;
 
 	/**
 	 * Get the singleton instance.
@@ -82,6 +91,8 @@ class Echo_UI_Toastr_Plugin {
 	 * Wire WordPress hooks.
 	 */
 	private function __construct() {
+		$this->dialogs = new Echo_UI_Toastr_Dialogs( $this );
+
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'wp_print_footer_scripts', array( $this, 'print_settings' ), 5 );
@@ -99,6 +110,9 @@ class Echo_UI_Toastr_Plugin {
 		add_action( 'network_admin_notices', array( $this, 'finish_admin_notice_capture' ), 9999 );
 		add_action( 'user_admin_notices', array( $this, 'start_admin_notice_capture' ), -9999 );
 		add_action( 'user_admin_notices', array( $this, 'finish_admin_notice_capture' ), 9999 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'queue_flashed_toasts' ), 20 );
+		add_action( 'template_redirect', array( $this, 'queue_flashed_toasts' ), 99 );
+		add_filter( 'wp_redirect', array( $this, 'keep_toasts_on_redirect' ), PHP_INT_MAX );
 		add_action( 'template_redirect', array( $this, 'queue_woocommerce_notices' ), 100 );
 		add_action( 'wp_footer', array( $this, 'queue_woocommerce_notices' ), 1 );
 		add_shortcode( 'echo_ui_toast', array( $this, 'shortcode' ) );
@@ -121,6 +135,7 @@ class Echo_UI_Toastr_Plugin {
 			array( self::STYLE_VENDOR ),
 			ECHO_UI_TOASTS_VERSION
 		);
+		wp_add_inline_style( self::STYLE_BRIDGE, $this->appearance_css() );
 
 		wp_register_style(
 			self::STYLE_FONT,
@@ -132,7 +147,7 @@ class Echo_UI_Toastr_Plugin {
 		wp_register_style(
 			self::STYLE_ADMIN,
 			ECHO_UI_TOASTS_URL . 'assets/css/echo-ui-admin.css',
-			array( self::STYLE_FONT ),
+			array( self::STYLE_FONT, self::STYLE_BRIDGE ),
 			ECHO_UI_TOASTS_VERSION
 		);
 
@@ -155,7 +170,7 @@ class Echo_UI_Toastr_Plugin {
 		wp_register_script(
 			self::SCRIPT_ADMIN,
 			ECHO_UI_TOASTS_URL . 'assets/js/echo-ui-admin.js',
-			array(),
+			array( self::SCRIPT_BRIDGE ),
 			ECHO_UI_TOASTS_VERSION,
 			true
 		);
@@ -174,7 +189,7 @@ class Echo_UI_Toastr_Plugin {
 			wp_enqueue_script( self::SCRIPT_ADMIN );
 			wp_add_inline_script(
 				self::SCRIPT_ADMIN,
-				'window.echoUiAdmin = ' . wp_json_encode( $this->admin_script_data() ) . ';',
+				'window.echoUiAdmin = ' . wp_json_encode( $this->admin_script_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 				'before'
 			);
 		}
@@ -188,9 +203,54 @@ class Echo_UI_Toastr_Plugin {
 	 * Enqueue assets on the public frontend when enabled.
 	 */
 	public function enqueue_frontend_assets() {
-		if ( $this->frontend_enabled() ) {
+		if ( $this->frontend_enabled() && $this->needs_frontend_assets() ) {
 			$this->enqueue_assets( 'frontend' );
 		}
+	}
+
+	/**
+	 * Whether this page needs the assets up front.
+	 *
+	 * With "Only when needed", toasts queued from PHP and shortcodes still load them on demand.
+	 *
+	 * @return bool
+	 */
+	private function needs_frontend_assets() {
+		$options = $this->get_options();
+		$needed  = 'always' === $options['load_mode'] || null !== $this->dialogs->site_dialog();
+
+		// The Cart and Checkout blocks add notices in the browser, after PHP is done.
+		if ( ! $needed && function_exists( 'is_woocommerce' ) && $this->woocommerce_toasts_enabled() ) {
+			$needed = is_woocommerce() || is_cart() || is_checkout() || is_account_page();
+		}
+
+		/**
+		 * Filters whether Echo UI loads on this public page.
+		 *
+		 * @param bool $needed Whether to load the script and styles.
+		 */
+		return (bool) apply_filters( 'echo_ui_toasts_load_frontend', $needed );
+	}
+
+	/**
+	 * CSS variables for the appearance settings. Every value is a clamped number or a hex color.
+	 *
+	 * @return string
+	 */
+	private function appearance_css() {
+		$options = $this->sanitize_options( $this->get_options() );
+		$css     = '';
+
+		foreach ( array_keys( $this->toast_types() ) as $type ) {
+			$css .= '--echo-' . $type . ':' . $options[ 'color_' . $type ] . ';';
+		}
+
+		$css .= '--echo-width:' . $options['toast_width'] . 'px;';
+		$css .= '--echo-radius:' . $options['toast_radius'] . 'px;';
+		$css .= '--echo-top:' . $options['offset_top'] . 'px;';
+		$css .= '--echo-bottom:' . $options['offset_bottom'] . 'px;';
+
+		return ':root{' . $css . '}' . ( $options['show_progress'] ? '' : '.echo-toast__progress{display:none}' );
 	}
 
 	/**
@@ -237,6 +297,15 @@ class Echo_UI_Toastr_Plugin {
 	public function add_toast( $type, $title, $options = array() ) {
 		$toast = $this->normalize_toast( $type, $title, $options );
 
+		if ( ! empty( $options['flash'] ) ) {
+			// Without a context, show it on whichever side of the site loads next.
+			if ( empty( $options['context'] ) || 'auto' === $options['context'] ) {
+				$toast['context'] = 'any';
+			}
+
+			return $this->store_flash( array( $toast ) ) ? $toast['id'] : '';
+		}
+
 		if ( ! $this->can_show_context( $toast['context'] ) ) {
 			return '';
 		}
@@ -245,6 +314,105 @@ class Echo_UI_Toastr_Plugin {
 		$this->enqueue_assets( $toast['context'] );
 
 		return $toast['id'];
+	}
+
+	/**
+	 * Save toasts for the current user's next page load.
+	 *
+	 * Logged-in users only: guests have nowhere private to keep them.
+	 *
+	 * @param array<int,array<string,mixed>> $toasts Normalized toasts.
+	 * @return bool Whether they were saved.
+	 */
+	private function store_flash( $toasts ) {
+		$user_id = get_current_user_id();
+
+		if ( ! $user_id ) {
+			return false;
+		}
+
+		$stored   = get_user_meta( $user_id, self::FLASH_META, true );
+		$stored   = is_array( $stored ) && ( $stored['expires'] ?? 0 ) > time() ? $stored['toasts'] : array();
+		$combined = array_slice( array_merge( $stored, $toasts ), -10 );
+
+		return (bool) update_user_meta(
+			$user_id,
+			self::FLASH_META,
+			wp_slash(
+				array(
+					'expires' => time() + self::FLASH_TTL,
+					'toasts'  => $combined,
+				)
+			)
+		);
+	}
+
+	/**
+	 * Queue toasts saved by the previous request that belong on this side of the site.
+	 */
+	public function queue_flashed_toasts() {
+		$user_id = get_current_user_id();
+		$stored  = $user_id ? get_user_meta( $user_id, self::FLASH_META, true ) : '';
+
+		if ( ! is_array( $stored ) || empty( $stored['toasts'] ) ) {
+			return;
+		}
+
+		delete_user_meta( $user_id, self::FLASH_META );
+
+		if ( ( $stored['expires'] ?? 0 ) <= time() ) {
+			return;
+		}
+
+		$here  = is_admin() ? 'admin' : 'frontend';
+		$later = array();
+
+		foreach ( $stored['toasts'] as $toast ) {
+			if ( 'any' !== $toast['context'] && $here !== $toast['context'] ) {
+				$later[] = $toast;
+				continue;
+			}
+
+			$toast['context'] = $here;
+			$this->add_toast( $toast['type'], $toast['title'], $toast );
+		}
+
+		if ( $later ) {
+			$this->store_flash( $later );
+		}
+	}
+
+	/**
+	 * A redirect throws the page away, so hand queued toasts to the next one.
+	 *
+	 * @param string $location Redirect target.
+	 * @return string
+	 */
+	public function keep_toasts_on_redirect( $location ) {
+		if ( $location && $this->toasts && ! $this->settings_printed && $this->store_flash( $this->toasts ) ) {
+			$this->toasts = array();
+		}
+
+		return $location;
+	}
+
+	/**
+	 * Dialog features.
+	 *
+	 * @return Echo_UI_Toastr_Dialogs
+	 */
+	public function dialogs() {
+		return $this->dialogs;
+	}
+
+	/**
+	 * Sanitize a space-separated list of class names.
+	 *
+	 * @param string $names Class names.
+	 * @return string
+	 */
+	public static function class_names( $names ) {
+		return implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $names ) ) ) );
 	}
 
 	/**
@@ -296,7 +464,7 @@ class Echo_UI_Toastr_Plugin {
 		}
 
 		$toast = $this->normalize_toast( $atts['type'], $title, $options );
-		$class = trim( 'echo-ui-toast-button ' . sanitize_html_class( $atts['class'] ) );
+		$class = self::class_names( 'echo-ui-toast-button ' . $atts['class'] );
 
 		return sprintf(
 			'<button type="button" class="%1$s" data-echo-ui-toast="%2$s">%3$s</button>',
@@ -320,20 +488,73 @@ class Echo_UI_Toastr_Plugin {
 
 		$this->enqueue_assets();
 
+		$options  = $this->get_options();
+		$context  = is_admin() ? 'admin' : 'frontend';
 		$settings = array(
-			'options'   => $this->get_echo_config(),
-			'toasts'    => $this->toasts,
-			'context'   => is_admin() ? 'admin' : 'frontend',
-			'wooBlocks' => ! is_admin() && $this->woocommerce_toasts_enabled(),
+			'options'        => $this->get_echo_config(),
+			'toasts'         => $this->toasts,
+			'context'        => $context,
+			'wooBlocks'      => ! is_admin() && $this->woocommerce_toasts_enabled(),
+			'mobilePosition' => $options['mobile_position'],
+			'theme'          => $options['toast_theme'],
+			'style'          => $options['toast_style'],
+			'listen'         => ! empty( $options['listen_responses'] ),
+			'historyScope'   => substr( wp_hash( $context . get_current_user_id() ), 0, 12 ),
+			'dialog'         => $this->dialogs->defaults(),
+			'siteDialog'     => $this->dialogs->site_dialog(),
+			'i18n'           => array(
+				'dismiss'      => __( 'Dismiss notification', 'echo-ui-toasts' ),
+				'history'      => __( 'Alert history', 'echo-ui-toasts' ),
+				'historyTitle' => __( 'Alerts this session', 'echo-ui-toasts' ),
+				'clear'        => __( 'Clear', 'echo-ui-toasts' ),
+				'working'      => __( 'Working', 'echo-ui-toasts' ),
+				'done'         => __( 'Done', 'echo-ui-toasts' ),
+				'failed'       => __( 'Could not finish', 'echo-ui-toasts' ),
+				'close'        => __( 'Close', 'echo-ui-toasts' ),
+				'retry'        => __( 'Retry', 'echo-ui-toasts' ),
+			),
+			/**
+			 * Filters other origins whose JSON responses may show toasts, e.g. https://api.example.com.
+			 *
+			 * @param string[] $origins Origins. The site's own origin is always trusted.
+			 */
+			'trustedOrigins' => array_values( (array) apply_filters( 'echo_ui_toasts_trusted_origins', array() ) ),
 		);
 
 		wp_add_inline_script(
 			self::SCRIPT_BRIDGE,
-			'window.echoUiToastrSettings = ' . wp_json_encode( $settings ) . ';',
+			'window.echoUiToastrSettings = ' . wp_json_encode( $settings, JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 			'before'
 		);
 
 		$this->settings_printed = true;
+
+		if ( 'frontend' === $context ) {
+			$this->print_noscript_toasts();
+		}
+	}
+
+	/**
+	 * Without JavaScript, show queued messages as plain text. WooCommerce errors live here too.
+	 */
+	private function print_noscript_toasts() {
+		if ( ! $this->toasts ) {
+			return;
+		}
+
+		echo '<noscript>';
+
+		foreach ( $this->toasts as $toast ) {
+			echo '<p class="echo-ui-noscript">' . esc_html( trim( $toast['title'] . ' ' . ( $toast['description'] ?? '' ) ) );
+
+			if ( ! empty( $toast['action'] ) ) {
+				echo ' <a href="' . esc_url( $toast['action']['url'] ) . '">' . esc_html( $toast['action']['label'] ) . '</a>';
+			}
+
+			echo '</p>';
+		}
+
+		echo '</noscript>';
 	}
 
 	/**
@@ -429,29 +650,66 @@ class Echo_UI_Toastr_Plugin {
 	 */
 	private function default_options() {
 		return array(
-			'enable_admin'     => 1,
-			'enable_frontend'  => 1,
-			'position'         => 'top-right',
-			'max'              => 4,
-			'enter'            => 'slide',
-			'exit'             => 'fade',
-			'motion_speed'     => 'normal',
-			'duration_success' => 4000,
-			'duration_info'    => 4000,
-			'duration_warning' => 6000,
-			'duration_error'   => 7000,
-			'duration_loading' => 0,
-			'sound_enabled'    => 1,
-			'sound_volume'     => 0.09,
-			'sound_types'      => array( 'success', 'error', 'warning', 'info' ),
-			'history_enabled'  => 1,
-			'history_limit'    => 20,
-			'history_types'    => array( 'error', 'warning' ),
-			'settings_theme'   => 'dark',
-			'woo_notices'      => 1,
-			'admin_notices'    => 1,
+			'enable_admin'            => 1,
+			'enable_frontend'         => 1,
+			'position'                => 'top-right',
+			'max'                     => 4,
+			'enter'                   => 'slide',
+			'exit'                    => 'fade',
+			'motion_speed'            => 'normal',
+			'duration_success'        => 4000,
+			'duration_info'           => 4000,
+			'duration_warning'        => 6000,
+			'duration_error'          => 7000,
+			'duration_loading'        => 0,
+			'sound_enabled'           => 1,
+			'sound_volume'            => 0.09,
+			'sound_types'             => array( 'success', 'error', 'warning', 'info' ),
+			'history_enabled'         => 1,
+			'history_limit'           => 20,
+			'history_types'           => array( 'error', 'warning' ),
+			'settings_theme'          => 'dark',
+			'woo_notices'             => 1,
+			'admin_notices'           => 1,
+			'mobile_position'         => 'top-center',
+			'toast_theme'             => 'site',
+			'toast_style'             => 'glass',
+			'toast_width'             => 352,
+			'toast_radius'            => 16,
+			'offset_top'              => 88,
+			'offset_bottom'           => 20,
+			'show_progress'           => 1,
+			'color_success'           => '#10b981',
+			'color_error'             => '#f43f5e',
+			'color_warning'           => '#f59e0b',
+			'color_info'              => '#0ea5e9',
+			'color_loading'           => '#6b5bd6',
+			'listen_responses'        => 1,
+			'load_mode'               => 'always',
+			'dialog_title'            => '',
+			'dialog_action'           => '',
+			'dialog_cancel'           => '',
+			'site_dialog'             => 0,
+			'site_dialog_title'       => '',
+			'site_dialog_body'        => '',
+			'site_dialog_accept'      => '',
+			'site_dialog_decline'     => '',
+			'site_dialog_decline_url' => '',
+			'site_dialog_link_label'  => '',
+			'site_dialog_link_url'    => '',
+			'site_dialog_tone'        => 'default',
+			'site_dialog_repeat'      => 'once',
+			'site_dialog_audience'    => 'everyone',
+			'site_dialog_place'       => 'all',
+			'site_dialog_ids'         => '',
+			'site_dialog_delay'       => 1,
 		);
 	}
+
+	/**
+	 * Option keys saved as on/off switches.
+	 */
+	const SWITCHES = array( 'enable_admin', 'enable_frontend', 'sound_enabled', 'history_enabled', 'woo_notices', 'admin_notices', 'show_progress', 'listen_responses', 'site_dialog' );
 
 	/**
 	 * Sanitize settings.
@@ -466,28 +724,75 @@ class Echo_UI_Toastr_Plugin {
 			return in_array( $options[ $key ] ?? '', $allowed, true ) ? $options[ $key ] : $defaults[ $key ];
 		};
 
+		$number = function ( $key, $min, $max ) use ( $options, $defaults ) {
+			return min( $max, max( $min, absint( $options[ $key ] ?? $defaults[ $key ] ) ) );
+		};
+		$line   = function ( $key ) use ( $options ) {
+			return isset( $options[ $key ] ) && is_scalar( $options[ $key ] ) ? sanitize_text_field( (string) $options[ $key ] ) : '';
+		};
+		$url    = function ( $key ) use ( $options ) {
+			return isset( $options[ $key ] ) && is_scalar( $options[ $key ] ) ? esc_url_raw( trim( (string) $options[ $key ] ), array( 'http', 'https' ) ) : '';
+		};
+		$color  = function ( $key ) use ( $options, $defaults ) {
+			$value = isset( $options[ $key ] ) && is_scalar( $options[ $key ] ) ? sanitize_hex_color( (string) $options[ $key ] ) : '';
+			return $value ? strtolower( $value ) : $defaults[ $key ];
+		};
+		$body   = isset( $options['site_dialog_body'] ) && is_scalar( $options['site_dialog_body'] ) ? (string) $options['site_dialog_body'] : '';
+
 		return array(
-			'enable_admin'     => empty( $options['enable_admin'] ) ? 0 : 1,
-			'enable_frontend'  => empty( $options['enable_frontend'] ) ? 0 : 1,
-			'position'         => $pick( 'position', array_keys( $this->positions() ) ),
-			'max'              => min( 10, max( 1, absint( $options['max'] ?? $defaults['max'] ) ) ),
-			'enter'            => $pick( 'enter', array_keys( $this->enter_animations() ) ),
-			'exit'             => $pick( 'exit', array_keys( $this->exit_animations() ) ),
-			'motion_speed'     => $pick( 'motion_speed', array_keys( $this->motion_speeds() ) ),
-			'duration_success' => min( 60000, max( 0, absint( $options['duration_success'] ?? $defaults['duration_success'] ) ) ),
-			'duration_info'    => min( 60000, max( 0, absint( $options['duration_info'] ?? $defaults['duration_info'] ) ) ),
-			'duration_warning' => min( 60000, max( 0, absint( $options['duration_warning'] ?? $defaults['duration_warning'] ) ) ),
-			'duration_error'   => min( 60000, max( 0, absint( $options['duration_error'] ?? $defaults['duration_error'] ) ) ),
-			'duration_loading' => min( 60000, max( 0, absint( $options['duration_loading'] ?? $defaults['duration_loading'] ) ) ),
-			'sound_enabled'    => empty( $options['sound_enabled'] ) ? 0 : 1,
-			'sound_volume'     => min( 0.2, max( 0, (float) ( $options['sound_volume'] ?? $defaults['sound_volume'] ) ) ),
-			'sound_types'      => $this->sanitize_types( $options['sound_types'] ?? array() ),
-			'history_enabled'  => empty( $options['history_enabled'] ) ? 0 : 1,
-			'history_limit'    => min( 100, max( 1, absint( $options['history_limit'] ?? $defaults['history_limit'] ) ) ),
-			'history_types'    => $this->sanitize_types( $options['history_types'] ?? array() ),
-			'settings_theme'   => $pick( 'settings_theme', array( 'auto', 'dark', 'light' ) ),
-			'woo_notices'      => empty( $options['woo_notices'] ) ? 0 : 1,
-			'admin_notices'    => empty( $options['admin_notices'] ) ? 0 : 1,
+			'enable_admin'            => empty( $options['enable_admin'] ) ? 0 : 1,
+			'enable_frontend'         => empty( $options['enable_frontend'] ) ? 0 : 1,
+			'position'                => $pick( 'position', array_keys( $this->positions() ) ),
+			'max'                     => min( 10, max( 1, absint( $options['max'] ?? $defaults['max'] ) ) ),
+			'enter'                   => $pick( 'enter', array_keys( $this->enter_animations() ) ),
+			'exit'                    => $pick( 'exit', array_keys( $this->exit_animations() ) ),
+			'motion_speed'            => $pick( 'motion_speed', array_keys( $this->motion_speeds() ) ),
+			'duration_success'        => min( 60000, max( 0, absint( $options['duration_success'] ?? $defaults['duration_success'] ) ) ),
+			'duration_info'           => min( 60000, max( 0, absint( $options['duration_info'] ?? $defaults['duration_info'] ) ) ),
+			'duration_warning'        => min( 60000, max( 0, absint( $options['duration_warning'] ?? $defaults['duration_warning'] ) ) ),
+			'duration_error'          => min( 60000, max( 0, absint( $options['duration_error'] ?? $defaults['duration_error'] ) ) ),
+			'duration_loading'        => min( 60000, max( 0, absint( $options['duration_loading'] ?? $defaults['duration_loading'] ) ) ),
+			'sound_enabled'           => empty( $options['sound_enabled'] ) ? 0 : 1,
+			'sound_volume'            => min( 0.2, max( 0, (float) ( $options['sound_volume'] ?? $defaults['sound_volume'] ) ) ),
+			'sound_types'             => $this->sanitize_types( $options['sound_types'] ?? array() ),
+			'history_enabled'         => empty( $options['history_enabled'] ) ? 0 : 1,
+			'history_limit'           => min( 100, max( 1, absint( $options['history_limit'] ?? $defaults['history_limit'] ) ) ),
+			'history_types'           => $this->sanitize_types( $options['history_types'] ?? array() ),
+			'settings_theme'          => $pick( 'settings_theme', array( 'auto', 'dark', 'light' ) ),
+			'woo_notices'             => empty( $options['woo_notices'] ) ? 0 : 1,
+			'admin_notices'           => empty( $options['admin_notices'] ) ? 0 : 1,
+			'mobile_position'         => $pick( 'mobile_position', array_merge( array( 'same' ), array_keys( $this->positions() ) ) ),
+			'toast_theme'             => $pick( 'toast_theme', array_keys( $this->toast_themes() ) ),
+			'toast_style'             => $pick( 'toast_style', array_keys( $this->toast_styles() ) ),
+			'toast_width'             => $number( 'toast_width', 240, 560 ),
+			'toast_radius'            => $number( 'toast_radius', 0, 32 ),
+			'offset_top'              => $number( 'offset_top', 0, 240 ),
+			'offset_bottom'           => $number( 'offset_bottom', 0, 240 ),
+			'show_progress'           => empty( $options['show_progress'] ) ? 0 : 1,
+			'color_success'           => $color( 'color_success' ),
+			'color_error'             => $color( 'color_error' ),
+			'color_warning'           => $color( 'color_warning' ),
+			'color_info'              => $color( 'color_info' ),
+			'color_loading'           => $color( 'color_loading' ),
+			'listen_responses'        => empty( $options['listen_responses'] ) ? 0 : 1,
+			'load_mode'               => $pick( 'load_mode', array_keys( $this->load_modes() ) ),
+			'dialog_title'            => $line( 'dialog_title' ),
+			'dialog_action'           => $line( 'dialog_action' ),
+			'dialog_cancel'           => $line( 'dialog_cancel' ),
+			'site_dialog'             => empty( $options['site_dialog'] ) ? 0 : 1,
+			'site_dialog_title'       => $line( 'site_dialog_title' ),
+			'site_dialog_body'        => str_replace( "\r\n", "\n", sanitize_textarea_field( $body ) ),
+			'site_dialog_accept'      => $line( 'site_dialog_accept' ),
+			'site_dialog_decline'     => $line( 'site_dialog_decline' ),
+			'site_dialog_decline_url' => $url( 'site_dialog_decline_url' ),
+			'site_dialog_link_label'  => $line( 'site_dialog_link_label' ),
+			'site_dialog_link_url'    => $url( 'site_dialog_link_url' ),
+			'site_dialog_tone'        => $pick( 'site_dialog_tone', array_keys( Echo_UI_Toastr_Dialogs::tones() ) ),
+			'site_dialog_repeat'      => $pick( 'site_dialog_repeat', array_keys( Echo_UI_Toastr_Dialogs::repeats() ) ),
+			'site_dialog_audience'    => $pick( 'site_dialog_audience', array_keys( Echo_UI_Toastr_Dialogs::audiences() ) ),
+			'site_dialog_place'       => $pick( 'site_dialog_place', array_keys( Echo_UI_Toastr_Dialogs::places() ) ),
+			'site_dialog_ids'         => implode( ', ', array_filter( array_map( 'absint', preg_split( '/[\s,]+/', $line( 'site_dialog_ids' ) ) ) ) ),
+			'site_dialog_delay'       => $number( 'site_dialog_delay', 0, 120 ),
 		);
 	}
 
@@ -542,9 +847,15 @@ class Echo_UI_Toastr_Plugin {
 				</header>
 				<hr class="wp-header-end">
 
+				<nav class="nc-nav" aria-label="<?php esc_attr_e( 'Settings sections', 'echo-ui-toasts' ); ?>">
+					<?php foreach ( $this->settings_sections() as $id => $label ) : ?>
+						<a href="#<?php echo esc_attr( 'nc-s-' . $id ); ?>"><?php echo esc_html( $label ); ?></a>
+					<?php endforeach; ?>
+				</nav>
+
 				<div class="nc-grid">
 					<main>
-						<section class="nc-card">
+						<section class="nc-card" id="nc-s-where">
 							<h2><?php esc_html_e( 'Where toasts show', 'echo-ui-toasts' ); ?></h2>
 							<p class="nc-d"><?php esc_html_e( 'Turn notifications on or off for each side of your site.', 'echo-ui-toasts' ); ?></p>
 							<?php
@@ -561,7 +872,7 @@ class Echo_UI_Toastr_Plugin {
 							?>
 						</section>
 
-						<section class="nc-card">
+						<section class="nc-card" id="nc-s-motion">
 							<h2><?php esc_html_e( 'Position and motion', 'echo-ui-toasts' ); ?></h2>
 							<p class="nc-d"><?php esc_html_e( 'Defaults for every toast. Individual toasts can override them.', 'echo-ui-toasts' ); ?></p>
 							<span class="nc-lab" id="nc-pos-label"><?php esc_html_e( 'Screen position', 'echo-ui-toasts' ); ?></span>
@@ -573,6 +884,10 @@ class Echo_UI_Toastr_Plugin {
 							<input type="hidden" name="<?php echo esc_attr( $this->field_name( 'position' ) ); ?>" value="<?php echo esc_attr( $options['position'] ); ?>" data-k="position">
 
 							<div class="nc-two" style="margin-top:18px">
+								<div>
+									<label class="nc-lab" for="nc-mobile_position"><?php esc_html_e( 'Position on phones', 'echo-ui-toasts' ); ?></label>
+									<?php $this->render_select( 'mobile_position', array( 'same' => __( 'Same as above', 'echo-ui-toasts' ) ) + $this->positions(), $options ); ?>
+								</div>
 								<div>
 									<label class="nc-lab" for="nc-enter"><?php esc_html_e( 'Enter animation', 'echo-ui-toasts' ); ?></label>
 									<?php $this->render_select( 'enter', $this->enter_animations(), $options ); ?>
@@ -594,7 +909,38 @@ class Echo_UI_Toastr_Plugin {
 							</div>
 						</section>
 
-						<section class="nc-card">
+						<section class="nc-card" id="nc-s-look">
+							<h2><?php esc_html_e( 'Appearance', 'echo-ui-toasts' ); ?></h2>
+							<p class="nc-d"><?php esc_html_e( 'Match toasts and dialogs to your brand. The preview shows the real thing.', 'echo-ui-toasts' ); ?></p>
+							<div class="nc-two">
+								<div>
+									<label class="nc-lab" for="nc-toast_theme"><?php esc_html_e( 'Color theme', 'echo-ui-toasts' ); ?></label>
+									<?php $this->render_select( 'toast_theme', $this->toast_themes(), $options ); ?>
+								</div>
+								<div>
+									<label class="nc-lab" for="nc-toast_style"><?php esc_html_e( 'Toast style', 'echo-ui-toasts' ); ?></label>
+									<?php $this->render_select( 'toast_style', $this->toast_styles(), $options ); ?>
+								</div>
+								<?php
+								$this->render_number( 'toast_width', __( 'Width', 'echo-ui-toasts' ), 240, 560, 'px', $options );
+								$this->render_number( 'toast_radius', __( 'Corner radius', 'echo-ui-toasts' ), 0, 32, 'px', $options );
+								$this->render_number( 'offset_top', __( 'Gap from the top', 'echo-ui-toasts' ), 0, 240, 'px', $options );
+								$this->render_number( 'offset_bottom', __( 'Gap from the bottom', 'echo-ui-toasts' ), 0, 240, 'px', $options );
+								?>
+							</div>
+							<span class="nc-lab" style="margin-top:18px"><?php esc_html_e( 'Accent colors', 'echo-ui-toasts' ); ?></span>
+							<div class="nc-colors">
+								<?php foreach ( $types as $type => $label ) : ?>
+									<label>
+										<input type="color" name="<?php echo esc_attr( $this->field_name( 'color_' . $type ) ); ?>" value="<?php echo esc_attr( $options[ 'color_' . $type ] ); ?>" data-k="<?php echo esc_attr( 'color_' . $type ); ?>">
+										<span><?php echo esc_html( $label ); ?></span>
+									</label>
+								<?php endforeach; ?>
+							</div>
+							<?php $this->render_switch_row( 'show_progress', __( 'Time-left line', 'echo-ui-toasts' ), __( 'A thin line that shrinks until the toast closes.', 'echo-ui-toasts' ), $options ); ?>
+						</section>
+
+						<section class="nc-card" id="nc-s-timing">
 							<h2><?php esc_html_e( 'How long each type stays', 'echo-ui-toasts' ); ?></h2>
 							<p class="nc-d"><?php esc_html_e( 'Set time in milliseconds. Enter 0 to keep a toast open until it is dismissed.', 'echo-ui-toasts' ); ?></p>
 							<div>
@@ -614,7 +960,7 @@ class Echo_UI_Toastr_Plugin {
 							</div>
 						</section>
 
-						<section class="nc-card">
+						<section class="nc-card" id="nc-s-sound">
 							<h2><?php esc_html_e( 'Sound and history', 'echo-ui-toasts' ); ?></h2>
 							<p class="nc-d"><?php esc_html_e( 'Add subtle audio feedback and let people reopen toasts they missed.', 'echo-ui-toasts' ); ?></p>
 							<?php $this->render_switch_row( 'sound_enabled', __( 'Play notification sounds', 'echo-ui-toasts' ), __( 'A short, quiet tone when a toast appears.', 'echo-ui-toasts' ), $options ); ?>
@@ -640,7 +986,76 @@ class Echo_UI_Toastr_Plugin {
 							</div>
 						</section>
 
-						<section class="nc-card">
+						<section class="nc-card" id="nc-s-dialog">
+							<h2><?php esc_html_e( 'Confirmation dialogs', 'echo-ui-toasts' ); ?></h2>
+							<p class="nc-d"><?php esc_html_e( 'Default wording for dialogs that ask before something happens. Leave a field empty to use the built-in, translated text.', 'echo-ui-toasts' ); ?></p>
+							<?php $dialog_defaults = $this->dialogs->defaults(); ?>
+							<div class="nc-two">
+								<?php
+								$this->render_text( 'dialog_title', __( 'Title', 'echo-ui-toasts' ), $options, $dialog_defaults['title'] );
+								$this->render_text( 'dialog_action', __( 'Confirm button', 'echo-ui-toasts' ), $options, $dialog_defaults['action'] );
+								$this->render_text( 'dialog_cancel', __( 'Cancel button', 'echo-ui-toasts' ), $options, $dialog_defaults['cancel'] );
+								?>
+							</div>
+							<div class="nc-hint" style="margin:14px 0 6px"><?php esc_html_e( 'Add one to any page with a shortcode:', 'echo-ui-toasts' ); ?></div>
+							<pre style="margin-top:0">[echo_ui_confirm url="/leave" label="Leave group" title="Leave this group?" action="Leave" tone="danger"]</pre>
+							<button class="nc-btn" id="nc-dplay" type="button" style="margin-top:10px"><?php esc_html_e( 'Preview dialog', 'echo-ui-toasts' ); ?></button>
+						</section>
+
+						<section class="nc-card" id="nc-s-site">
+							<h2><?php esc_html_e( 'Site dialog', 'echo-ui-toasts' ); ?></h2>
+							<p class="nc-d"><?php esc_html_e( 'A message that opens by itself and asks visitors to accept: terms, an age check, a notice. It is not a cookie-consent tool: it does not block scripts or keep a record of who agreed.', 'echo-ui-toasts' ); ?></p>
+							<?php $this->render_switch_row( 'site_dialog', __( 'Show the site dialog', 'echo-ui-toasts' ), __( 'Needs a title, and the public frontend switched on.', 'echo-ui-toasts' ), $options ); ?>
+							<div id="nc-sitewrap">
+								<?php $this->render_text( 'site_dialog_title', __( 'Title', 'echo-ui-toasts' ), $options ); ?>
+								<div style="margin-top:14px">
+									<label class="nc-lab" for="nc-site_dialog_body"><?php esc_html_e( 'Message', 'echo-ui-toasts' ); ?></label>
+									<textarea id="nc-site_dialog_body" rows="4" name="<?php echo esc_attr( $this->field_name( 'site_dialog_body' ) ); ?>" data-k="site_dialog_body"><?php echo esc_textarea( $options['site_dialog_body'] ); ?></textarea>
+								</div>
+								<div class="nc-two" style="margin-top:14px">
+									<?php
+									$this->render_text( 'site_dialog_accept', __( 'Accept button', 'echo-ui-toasts' ), $options, __( 'Accept', 'echo-ui-toasts' ) );
+									$this->render_text( 'site_dialog_decline', __( 'Decline button', 'echo-ui-toasts' ), $options, __( 'Empty hides it', 'echo-ui-toasts' ) );
+									$this->render_text( 'site_dialog_link_label', __( 'Link text', 'echo-ui-toasts' ), $options, __( 'Read the terms', 'echo-ui-toasts' ) );
+									$this->render_text( 'site_dialog_link_url', __( 'Link address', 'echo-ui-toasts' ), $options, 'https://', 'url' );
+									$this->render_text( 'site_dialog_decline_url', __( 'Send people who decline to', 'echo-ui-toasts' ), $options, __( 'Empty just closes the dialog', 'echo-ui-toasts' ), 'url' );
+									?>
+									<div>
+										<label class="nc-lab" for="nc-site_dialog_tone"><?php esc_html_e( 'Tone', 'echo-ui-toasts' ); ?></label>
+										<?php $this->render_select( 'site_dialog_tone', Echo_UI_Toastr_Dialogs::tones(), $options ); ?>
+									</div>
+									<div>
+										<label class="nc-lab" for="nc-site_dialog_repeat"><?php esc_html_e( 'How often', 'echo-ui-toasts' ); ?></label>
+										<?php $this->render_select( 'site_dialog_repeat', Echo_UI_Toastr_Dialogs::repeats(), $options ); ?>
+									</div>
+									<div>
+										<label class="nc-lab" for="nc-site_dialog_audience"><?php esc_html_e( 'Who sees it', 'echo-ui-toasts' ); ?></label>
+										<?php $this->render_select( 'site_dialog_audience', Echo_UI_Toastr_Dialogs::audiences(), $options ); ?>
+									</div>
+									<div>
+										<label class="nc-lab" for="nc-site_dialog_place"><?php esc_html_e( 'Where it shows', 'echo-ui-toasts' ); ?></label>
+										<?php $this->render_select( 'site_dialog_place', Echo_UI_Toastr_Dialogs::places(), $options ); ?>
+									</div>
+									<div id="nc-idswrap">
+										<?php $this->render_text( 'site_dialog_ids', __( 'Page or post IDs', 'echo-ui-toasts' ), $options, '12, 48' ); ?>
+									</div>
+									<?php $this->render_number( 'site_dialog_delay', __( 'Wait before opening', 'echo-ui-toasts' ), 0, 120, 's', $options ); ?>
+								</div>
+								<div class="nc-hint" style="margin-top:10px"><?php esc_html_e( 'Changing the title, message or link asks everyone again. Closing with Esc counts as declining.', 'echo-ui-toasts' ); ?></div>
+								<button class="nc-btn" id="nc-splay" type="button" style="margin-top:10px"><?php esc_html_e( 'Preview site dialog', 'echo-ui-toasts' ); ?></button>
+							</div>
+						</section>
+
+						<section class="nc-card" id="nc-s-load">
+							<h2><?php esc_html_e( 'Loading', 'echo-ui-toasts' ); ?></h2>
+							<p class="nc-d"><?php esc_html_e( 'Control what the plugin adds to your pages.', 'echo-ui-toasts' ); ?></p>
+							<label class="nc-lab" for="nc-load_mode"><?php esc_html_e( 'Load on the public site', 'echo-ui-toasts' ); ?></label>
+							<?php $this->render_select( 'load_mode', $this->load_modes(), $options ); ?>
+							<div class="nc-hint" style="margin:6px 0 10px"><?php esc_html_e( '"Only when a page needs it" covers toasts from PHP, shortcodes, the site dialog and WooCommerce pages. Choose "On every page" if your own JavaScript shows toasts.', 'echo-ui-toasts' ); ?></div>
+							<?php $this->render_switch_row( 'listen_responses', __( 'Show toasts from AJAX and REST', 'echo-ui-toasts' ), __( 'Watch this site\'s own JSON responses for a toast object. Other domains are ignored.', 'echo-ui-toasts' ), $options ); ?>
+						</section>
+
+						<section class="nc-card" id="nc-s-dev">
 							<h2><?php esc_html_e( 'Developer reference', 'echo-ui-toasts' ); ?></h2>
 							<p class="nc-d"><?php esc_html_e( 'AJAX and REST responses can include a toast object. Use the frontend context for visitor-facing messages.', 'echo-ui-toasts' ); ?></p>
 							<div class="nc-chips" id="nc-ctx">
@@ -668,7 +1083,7 @@ class Echo_UI_Toastr_Plugin {
 								<div class="nc-skel" style="width:78%"></div>
 								<div class="nc-skel" style="width:84%"></div>
 								<div class="nc-skel" style="width:60%"></div>
-								<div class="nc-tc" id="nc-tc" aria-live="polite"></div>
+								<div class="echo-root" id="nc-tc" data-echo-position="<?php echo esc_attr( $options['position'] ); ?>"><div class="echo-stack" id="nc-stacker" aria-live="polite"></div></div>
 							</div>
 							<div class="nc-queue"><span id="nc-qinfo"></span><span><?php esc_html_e( 'Preview uses your real timings', 'echo-ui-toasts' ); ?></span></div>
 						</div>
@@ -682,7 +1097,7 @@ class Echo_UI_Toastr_Plugin {
 
 				<div class="nc-savebar" id="nc-savebar">
 					<div>
-						<span class="nc-status"><i></i><span id="nc-stxt"><?php esc_html_e( 'All changes saved', 'echo-ui-toasts' ); ?></span></span>
+						<span class="nc-status" role="status"><i></i><span id="nc-stxt"><?php esc_html_e( 'All changes saved', 'echo-ui-toasts' ); ?></span></span>
 						<span style="display:flex;gap:8px">
 							<button class="nc-btn" id="nc-reset" type="button"><?php esc_html_e( 'Reset to defaults', 'echo-ui-toasts' ); ?></button>
 							<button class="nc-btn nc-pri" id="nc-save" type="submit"><?php esc_html_e( 'Save Echo UI settings', 'echo-ui-toasts' ); ?></button>
@@ -780,6 +1195,65 @@ class Echo_UI_Toastr_Plugin {
 	}
 
 	/**
+	 * Settings page sections, in order.
+	 *
+	 * @return array<string,string>
+	 */
+	private function settings_sections() {
+		return array(
+			'where'  => __( 'Where', 'echo-ui-toasts' ),
+			'motion' => __( 'Position', 'echo-ui-toasts' ),
+			'look'   => __( 'Appearance', 'echo-ui-toasts' ),
+			'timing' => __( 'Timing', 'echo-ui-toasts' ),
+			'sound'  => __( 'Sound and history', 'echo-ui-toasts' ),
+			'dialog' => __( 'Dialogs', 'echo-ui-toasts' ),
+			'site'   => __( 'Site dialog', 'echo-ui-toasts' ),
+			'load'   => __( 'Loading', 'echo-ui-toasts' ),
+			'dev'    => __( 'Developers', 'echo-ui-toasts' ),
+		);
+	}
+
+	/**
+	 * Render a labelled text field bound to an option.
+	 *
+	 * @param string              $key         Option key.
+	 * @param string              $label       Label.
+	 * @param array<string,mixed> $options     Current options.
+	 * @param string              $placeholder Placeholder.
+	 * @param string              $type        Input type.
+	 */
+	private function render_text( $key, $label, $options, $placeholder = '', $type = 'text' ) {
+		?>
+		<div>
+			<label class="nc-lab" for="<?php echo esc_attr( 'nc-' . $key ); ?>"><?php echo esc_html( $label ); ?></label>
+			<input type="<?php echo esc_attr( $type ); ?>" id="<?php echo esc_attr( 'nc-' . $key ); ?>" name="<?php echo esc_attr( $this->field_name( $key ) ); ?>" value="<?php echo esc_attr( $options[ $key ] ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" data-k="<?php echo esc_attr( $key ); ?>">
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render a labelled number field with a unit.
+	 *
+	 * @param string              $key     Option key.
+	 * @param string              $label   Label.
+	 * @param int                 $min     Minimum value.
+	 * @param int                 $max     Maximum value.
+	 * @param string              $unit    Unit shown in the field.
+	 * @param array<string,mixed> $options Current options.
+	 */
+	private function render_number( $key, $label, $min, $max, $unit, $options ) {
+		?>
+		<div>
+			<label class="nc-lab" for="<?php echo esc_attr( 'nc-' . $key ); ?>"><?php echo esc_html( $label ); ?></label>
+			<div class="nc-msbox">
+				<input type="number" id="<?php echo esc_attr( 'nc-' . $key ); ?>" min="<?php echo esc_attr( $min ); ?>" max="<?php echo esc_attr( $max ); ?>" name="<?php echo esc_attr( $this->field_name( $key ) ); ?>" value="<?php echo esc_attr( $options[ $key ] ); ?>" data-k="<?php echo esc_attr( $key ); ?>">
+				<em><?php echo esc_html( $unit ); ?></em>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Render a number stepper bound to an option.
 	 *
 	 * @param string              $key     Option key.
@@ -830,6 +1304,14 @@ class Echo_UI_Toastr_Plugin {
 			'justSaved' => $this->settings_just_saved(),
 			'types'     => array_keys( $this->toast_types() ),
 			'speeds'    => $this->motion_speeds(),
+			// Echo UI keeps its icons private, so the preview needs a copy.
+			'icons'     => array(
+				'success' => '<svg class="echo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="echo-icon__draw" d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+				'error'   => '<svg class="echo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="echo-icon__draw" d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+				'warning' => '<svg class="echo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="echo-icon__draw" d="M12 9v4.5M12 17h.01M4.7 19h14.6c1.2 0 1.9-1.3 1.3-2.4L13.3 4.8c-.6-1-2-1-2.6 0L3.4 16.6c-.6 1.1.1 2.4 1.3 2.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+				'info'    => '<svg class="echo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="echo-icon__draw" d="M12 11.5V17M12 8h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+				'loading' => '<svg class="echo-icon echo-icon--spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5" opacity=".22"/><path d="M20 12a8 8 0 0 0-8-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+			),
 			'i18n'      => array(
 				'admin'      => __( 'Admin', 'echo-ui-toasts' ),
 				'frontend'   => __( 'Frontend', 'echo-ui-toasts' ),
@@ -850,6 +1332,10 @@ class Echo_UI_Toastr_Plugin {
 				'copied'     => __( 'Copied', 'echo-ui-toasts' ),
 				'copyFailed' => __( 'Copy failed', 'echo-ui-toasts' ),
 				'dismiss'    => __( 'Dismiss', 'echo-ui-toasts' ),
+				'accept'     => __( 'Accept', 'echo-ui-toasts' ),
+				'dialogBody' => __( 'This is how your confirmation dialogs look.', 'echo-ui-toasts' ),
+				'untitled'   => __( 'Your title goes here', 'echo-ui-toasts' ),
+				'siteName'   => html_entity_decode( get_bloginfo( 'name', 'display' ), ENT_QUOTES, 'UTF-8' ),
 				'savedToast' => array( __( 'Settings saved', 'echo-ui-toasts' ), __( 'Echo UI defaults are now live.', 'echo-ui-toasts' ) ),
 				'messages'   => array(
 					'success' => array( __( 'Saved', 'echo-ui-toasts' ), __( 'Your changes are live.', 'echo-ui-toasts' ) ),
@@ -874,7 +1360,7 @@ class Echo_UI_Toastr_Plugin {
 		foreach ( $this->default_options() as $key => $default ) {
 			$value = $options[ $key ] ?? $default;
 
-			if ( in_array( $key, array( 'enable_admin', 'enable_frontend', 'sound_enabled', 'history_enabled', 'woo_notices', 'admin_notices' ), true ) ) {
+			if ( in_array( $key, self::SWITCHES, true ) ) {
 				$state[ $key ] = ! empty( $value );
 			} elseif ( 'sound_volume' === $key ) {
 				$state[ $key ] = round( (float) $value, 2 );
@@ -919,6 +1405,45 @@ class Echo_UI_Toastr_Plugin {
 			'bottom-left'   => __( 'Bottom left', 'echo-ui-toasts' ),
 			'bottom-center' => __( 'Bottom center', 'echo-ui-toasts' ),
 			'bottom-right'  => __( 'Bottom right', 'echo-ui-toasts' ),
+		);
+	}
+
+	/**
+	 * Toast and dialog color themes.
+	 *
+	 * @return array<string,string>
+	 */
+	private function toast_themes() {
+		return array(
+			'site'   => __( 'Match the site', 'echo-ui-toasts' ),
+			'light'  => __( 'Light', 'echo-ui-toasts' ),
+			'dark'   => __( 'Dark', 'echo-ui-toasts' ),
+			'system' => __( "Follow the visitor's device", 'echo-ui-toasts' ),
+		);
+	}
+
+	/**
+	 * Toast surface styles.
+	 *
+	 * @return array<string,string>
+	 */
+	private function toast_styles() {
+		return array(
+			'glass'  => __( 'Glass', 'echo-ui-toasts' ),
+			'solid'  => __( 'Solid', 'echo-ui-toasts' ),
+			'tinted' => __( 'Tinted', 'echo-ui-toasts' ),
+		);
+	}
+
+	/**
+	 * When the public site loads Echo UI.
+	 *
+	 * @return array<string,string>
+	 */
+	private function load_modes() {
+		return array(
+			'always' => __( 'On every page', 'echo-ui-toasts' ),
+			'needed' => __( 'Only when a page needs it', 'echo-ui-toasts' ),
 		);
 	}
 
@@ -994,12 +1519,23 @@ class Echo_UI_Toastr_Plugin {
 	 * Finish capturing admin notices, preserve the original HTML, and queue toasts.
 	 */
 	public function finish_admin_notice_capture() {
-		if ( null === $this->notice_buffer_level || ob_get_level() <= $this->notice_buffer_level ) {
+		if ( null === $this->notice_buffer_level ) {
 			return;
 		}
 
-		$html                      = ob_get_clean();
+		$level                     = $this->notice_buffer_level;
 		$this->notice_buffer_level = null;
+
+		// A notice callback may have left its own buffer open, or closed ours.
+		while ( ob_get_level() > $level + 1 ) {
+			ob_end_flush();
+		}
+
+		if ( ob_get_level() <= $level ) {
+			return;
+		}
+
+		$html = ob_get_clean();
 
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->queue_admin_notices_from_html( $html );
@@ -1156,7 +1692,7 @@ class Echo_UI_Toastr_Plugin {
 	 *
 	 * @return array<string,int>
 	 */
-	private function get_options() {
+	public function get_options() {
 		$options = get_option( self::OPTION_NAME, array() );
 		$options = is_array( $options ) ? $options : array();
 
@@ -1416,7 +1952,7 @@ class Echo_UI_Toastr_Plugin {
 			. ' | .//button[not(' . $has_class( 'notice-dismiss' ) . ')]'
 			. ' | .//a[' . $has_class( 'button' ) . ']';
 
-		return $xpath->query( $query, $node )->length > 0 || strlen( $text ) > 280;
+		return $xpath->query( $query, $node )->length > 0 || mb_strlen( $text ) > 280;
 	}
 
 	/**

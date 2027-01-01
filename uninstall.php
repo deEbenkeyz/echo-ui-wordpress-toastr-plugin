@@ -27,3 +27,6 @@ if ( is_multisite() ) {
 } else {
 	delete_option( $echo_ui_toasts_option );
 }
+
+// User meta is shared by every site in a network.
+delete_metadata( 'user', 0, '_echo_ui_toasts_flash', '', true );

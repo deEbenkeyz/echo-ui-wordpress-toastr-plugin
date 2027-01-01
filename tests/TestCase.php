@@ -33,6 +33,20 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 	protected $is_admin = false;
 
 	/**
+	 * Logged-in user id, 0 for guests.
+	 *
+	 * @var int
+	 */
+	protected $user_id = 0;
+
+	/**
+	 * Saved redirect toasts.
+	 *
+	 * @var mixed
+	 */
+	protected $user_meta = '';
+
+	/**
 	 * Fresh plugin instance.
 	 *
 	 * @var Echo_UI_Toastr_Plugin
@@ -48,19 +62,58 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 
 		Functions\stubs(
 			array(
-				'absint'              => static function ( $value ) {
+				'absint'                  => static function ( $value ) {
 					return abs( (int) $value );
 				},
-				'sanitize_key'        => static function ( $key ) {
+				'sanitize_key'            => static function ( $key ) {
 					return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
 				},
-				'sanitize_text_field' => static function ( $text ) {
+				'sanitize_text_field'     => static function ( $text ) {
 					return trim( strip_tags( (string) $text ) );
 				},
-				'wp_strip_all_tags'   => static function ( $text ) {
+				'sanitize_textarea_field' => static function ( $text ) {
+					return trim( strip_tags( (string) $text ) );
+				},
+				'sanitize_hex_color'      => static function ( $color ) {
+					return preg_match( '/^#([a-f0-9]{3}){1,2}$/i', $color ) ? $color : null;
+				},
+				'sanitize_html_class'     => static function ( $name ) {
+					return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $name );
+				},
+				'wp_json_encode'          => static function ( $value, $flags = 0 ) {
+					return json_encode( $value, $flags ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
+				},
+				'wp_slash'                => static function ( $value ) {
+					return $value;
+				},
+				'wp_unslash'              => static function ( $value ) {
+					return $value;
+				},
+				'wp_parse_id_list'        => static function ( $ids ) {
+					return array_unique( array_map( 'intval', preg_split( '/[\s,]+/', $ids, -1, PREG_SPLIT_NO_EMPTY ) ) );
+				},
+				'is_user_logged_in'       => function () {
+					return (bool) $this->user_id;
+				},
+				'get_current_user_id'     => function () {
+					return $this->user_id;
+				},
+				'current_user_can'        => true,
+				'get_user_meta'           => function () {
+					return $this->user_meta;
+				},
+				'update_user_meta'        => function ( $user_id, $key, $value ) {
+					$this->user_meta = $value;
+					return true;
+				},
+				'delete_user_meta'        => function () {
+					$this->user_meta = '';
+					return true;
+				},
+				'wp_strip_all_tags'       => static function ( $text ) {
 					return trim( strip_tags( preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text ) ) );
 				},
-				'esc_url_raw'         => static function ( $url, $protocols = null ) {
+				'esc_url_raw'             => static function ( $url, $protocols = null ) {
 					$url = trim( (string) $url );
 
 					if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', $url, $scheme ) && ! in_array( strtolower( $scheme[1] ), $protocols ? $protocols : array( 'http', 'https', 'mailto' ), true ) ) {
@@ -69,35 +122,35 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 
 					return $url;
 				},
-				'wp_parse_url'        => static function ( $url, $component = -1 ) {
+				'wp_parse_url'            => static function ( $url, $component = -1 ) {
 					return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 				},
-				'home_url'            => static function ( $path = '' ) {
+				'home_url'                => static function ( $path = '' ) {
 					return 'https://example.test' . ( $path ? '/' . ltrim( $path, '/' ) : '' );
 				},
-				'admin_url'           => static function ( $path = '' ) {
+				'admin_url'               => static function ( $path = '' ) {
 					return 'https://example.test/wp-admin/' . ltrim( $path, '/' );
 				},
-				'get_bloginfo'        => 'UTF-8',
-				'wp_generate_uuid4'   => static function () {
+				'get_bloginfo'            => 'UTF-8',
+				'wp_generate_uuid4'       => static function () {
 					return uniqid( '', true );
 				},
-				'wp_parse_args'       => static function ( $args, $defaults ) {
+				'wp_parse_args'           => static function ( $args, $defaults ) {
 					return array_merge( $defaults, (array) $args );
 				},
-				'get_option'          => function () {
+				'get_option'              => function () {
 					return $this->options;
 				},
-				'is_admin'            => function () {
+				'is_admin'                => function () {
 					return $this->is_admin;
 				},
-				'wp_doing_ajax'       => false,
-				'plugin_basename'     => 'echo-ui-wordpress-toastr-plugin/echo-ui-wordpress-toastr-plugin.php',
-				'add_shortcode'       => null,
-				'wp_style_is'         => true,
-				'wp_script_is'        => true,
-				'wp_enqueue_style'    => null,
-				'wp_enqueue_script'   => null,
+				'wp_doing_ajax'           => false,
+				'plugin_basename'         => 'echo-ui-wordpress-toastr-plugin/echo-ui-wordpress-toastr-plugin.php',
+				'add_shortcode'           => null,
+				'wp_style_is'             => true,
+				'wp_script_is'            => true,
+				'wp_enqueue_style'        => null,
+				'wp_enqueue_script'       => null,
 			)
 		);
 
