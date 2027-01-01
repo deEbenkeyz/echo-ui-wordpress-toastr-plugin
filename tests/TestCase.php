@@ -26,6 +26,13 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 	protected $options = array();
 
 	/**
+	 * Saved rules.
+	 *
+	 * @var array<int,array<string,mixed>>
+	 */
+	protected $rules = array();
+
+	/**
 	 * Value returned by is_admin().
 	 *
 	 * @var bool
@@ -138,8 +145,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 				'wp_parse_args'           => static function ( $args, $defaults ) {
 					return array_merge( $defaults, (array) $args );
 				},
-				'get_option'              => function () {
-					return $this->options;
+				'get_option'              => function ( $name ) {
+					return \Echo_UI_Toastr_Rules::OPTION_NAME === $name ? $this->rules : $this->options;
 				},
 				'is_admin'                => function () {
 					return $this->is_admin;

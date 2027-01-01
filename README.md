@@ -93,6 +93,32 @@ document.addEventListener('echo-ui-site-dialog', (event) => {
 
 It is not a cookie-consent tool: it does not block scripts or keep a record of who agreed.
 
+## Rules
+
+**Echo UI → Rules** shows a toast or a dialog when something happens, with no code. Each rule has three parts:
+
+- **When:** a page is opened, someone scrolls, is about to leave, goes idle, clicks something, sends a form, or logs in. With WooCommerce: a product is added to the cart without a reload, an order is placed, or a product is low in stock. Developers can also name their own JavaScript event.
+- **For:** everyone, guests or members; every page, the front page or chosen pages; and how often each person sees it.
+- **Show:** a toast or a dialog, with an optional button that opens a link.
+
+Titles and messages can use `{name}`, `{site}`, and on low-stock rules `{product}` and `{stock}`.
+
+"A form is sent" listens for the success events of Contact Form 7, WPForms, Gravity Forms, Fluent Forms and Elementor forms, so the form has to send without reloading the page. How often a rule was seen is kept in the visitor's browser, not on your server.
+
+Fire a rule from your own code with its event name:
+
+```js
+document.dispatchEvent(new Event('my-event'));
+```
+
+Decide in PHP whether a rule applies to the page:
+
+```php
+add_filter( 'echo_ui_toasts_rule_applies', function ( $applies, $rule ) {
+	return $applies && ! is_page( 'checkout' );
+}, 10, 2 );
+```
+
 ## JavaScript usage
 
 The plugin loads Echo UI as `window.Echo` and also exposes a small helper:
@@ -163,7 +189,7 @@ add_filter( 'echo_ui_toastr_config', function ( $config ) {
 } );
 ```
 
-Other filters: `echo_ui_toasts_load_frontend`, `echo_ui_toasts_show_site_dialog`, `echo_ui_toasts_admin_notices`, and `echo_ui_toasts_capture_admin_notice`.
+Other filters: `echo_ui_toasts_load_frontend`, `echo_ui_toasts_show_site_dialog`, `echo_ui_toasts_rule_applies`, `echo_ui_toasts_admin_notices`, and `echo_ui_toasts_capture_admin_notice`.
 
 ## WooCommerce
 

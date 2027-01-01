@@ -224,11 +224,7 @@ class Echo_UI_Toastr_Dialogs {
 	 * @return bool
 	 */
 	private function matches_request( $options ) {
-		if ( 'guests' === $options['site_dialog_audience'] && is_user_logged_in() ) {
-			return false;
-		}
-
-		if ( 'members' === $options['site_dialog_audience'] && ! is_user_logged_in() ) {
+		if ( ! $this->matches_audience( $options['site_dialog_audience'] ) ) {
 			return false;
 		}
 
@@ -239,12 +235,37 @@ class Echo_UI_Toastr_Dialogs {
 			}
 		}
 
-		if ( 'front' === $options['site_dialog_place'] ) {
+		return $this->matches_place( $options['site_dialog_place'], $options['site_dialog_ids'] );
+	}
+
+	/**
+	 * Whether the current visitor belongs to an audience.
+	 *
+	 * @param string $audience Key from audiences().
+	 * @return bool
+	 */
+	public function matches_audience( $audience ) {
+		if ( 'everyone' === $audience ) {
+			return true;
+		}
+
+		return is_user_logged_in() === ( 'members' === $audience );
+	}
+
+	/**
+	 * Whether the current page is one of the chosen places.
+	 *
+	 * @param string $place Key from places().
+	 * @param string $ids   Comma-separated post IDs for "selected".
+	 * @return bool
+	 */
+	public function matches_place( $place, $ids ) {
+		if ( 'front' === $place ) {
 			return is_front_page();
 		}
 
-		if ( 'selected' === $options['site_dialog_place'] ) {
-			$ids = wp_parse_id_list( $options['site_dialog_ids'] );
+		if ( 'selected' === $place ) {
+			$ids = wp_parse_id_list( $ids );
 
 			return $ids && is_singular() && in_array( get_queried_object_id(), $ids, true );
 		}

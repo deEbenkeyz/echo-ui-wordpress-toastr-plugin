@@ -4,7 +4,7 @@ Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -44,6 +44,10 @@ AJAX and REST JSON responses can include `toast` or `toasts` payloads. Public fr
 
 The Echo UI settings page lets administrators customize admin/frontend visibility, toast position, maximum visible toasts, animations, appearance, per-type durations, sounds, toast history, confirmation dialogs, a site dialog visitors are asked to accept, and where assets load.
 
+== Rules ==
+
+Under Echo UI > Rules you can show a toast or a dialog when something happens, without code: a page is opened, someone scrolls, is about to leave, goes idle, clicks something, sends a form, or logs in. With WooCommerce there are also rules for adding to the cart, placing an order, and low stock. Choose who sees each rule, on which pages, and how often.
+
 == Changelog ==
 
 = 0.1.0 =
@@ -79,3 +83,6 @@ Security: fixed a cross-site scripting hole where a post by a Contributor, or a 
 New: confirmation dialogs (shortcode, data-echo-confirm attribute, PHP and JavaScript), a site dialog that asks visitors to accept a message, toasts that survive a redirect, appearance settings (theme, style, size, gaps, colors), a separate position for phones, and an option to load assets only where needed. Updated to Echo UI 0.2.0.
 
 Fixed: links such as "View cart" were missing from toasts shown on page load, a second success or error message was dropped, toasts could get stuck after a touch scroll, one toast with its own position moved all later ones, and admin alerts could appear in the public site's history. Timers now pause on keyboard focus, text contrast is better, and messages still show when JavaScript is off. The settings page no longer overflows on medium and small screens.
+
+= 0.4.0 =
+New: Rules. Show a toast or a dialog when something happens on your site, with ready-made examples to start from and no code.
