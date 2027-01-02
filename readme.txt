@@ -4,7 +4,7 @@ Tags: toast, notifications, dialog, popup, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -93,3 +93,6 @@ New: Rules. Show a toast or a dialog when something happens on your site, with r
 
 = 0.5.0 =
 New: updates. New versions now appear on the Plugins screen, and you can turn on auto-updates. Install this version by hand one last time.
+
+= 0.5.1 =
+Fixed: dark mode on the Echo UI screens. Menu text stays readable when you point at it, field borders are easier to see, and browser controls, notices, toasts and the "Delete this rule?" question now match the dark screen. Switched-off rules are easier to read in every theme.

@@ -21,6 +21,9 @@ body.echo-ui-settings-screen {
 	--nc-warning: #b7791f;
 	--nc-info: #2b6fd6;
 	--nc-loading: #6b5bd6;
+	--nc-field: #fff;
+	--nc-field-line: var(--nc-line);
+	--nc-scheme: light;
 }
 
 .echo-ui-theme-dark .echo-ui-nc,
@@ -40,6 +43,9 @@ body.echo-ui-theme-dark {
 	--nc-warning: #e2a846;
 	--nc-info: #6ea2f5;
 	--nc-loading: #9a8cf2;
+	--nc-field: #0f171c;
+	--nc-field-line: #5f7582;
+	--nc-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +66,9 @@ body.echo-ui-theme-dark {
 		--nc-warning: #e2a846;
 		--nc-info: #6ea2f5;
 		--nc-loading: #9a8cf2;
+		--nc-field: #0f171c;
+		--nc-field-line: #5f7582;
+		--nc-scheme: dark;
 	}
 }
 
@@ -78,6 +87,8 @@ body.echo-ui-settings-screen #wpfooter {
 	padding: 24px 20px 110px 0;
 	color: var(--nc-ink);
 	font: 14px/1.5 Figtree, -apple-system, "Segoe UI", Roboto, sans-serif;
+	/* Menus, number arrows and scrollbars drawn by the browser. */
+	color-scheme: var(--nc-scheme);
 }
 
 .echo-ui-nc *,
@@ -95,6 +106,43 @@ body.echo-ui-settings-screen #wpfooter {
 .echo-ui-nc > form > .notice,
 .echo-ui-nc .notice {
 	margin: 0 0 16px;
+}
+
+/* Except in dark mode, where their pale boxes glare. */
+.echo-ui-theme-dark .echo-ui-nc .notice {
+	color: var(--nc-ink);
+	background: var(--nc-panel);
+}
+
+.echo-ui-theme-dark .echo-ui-nc .notice :is(p, li, strong, h2, h3) {
+	color: inherit;
+}
+
+.echo-ui-theme-dark .echo-ui-nc .notice a:not(.button) {
+	color: var(--nc-brand);
+}
+
+.echo-ui-theme-dark .echo-ui-nc .notice-dismiss::before {
+	color: var(--nc-mute);
+}
+
+@media (prefers-color-scheme: dark) {
+	.echo-ui-theme-auto .echo-ui-nc .notice {
+		color: var(--nc-ink);
+		background: var(--nc-panel);
+	}
+
+	.echo-ui-theme-auto .echo-ui-nc .notice :is(p, li, strong, h2, h3) {
+		color: inherit;
+	}
+
+	.echo-ui-theme-auto .echo-ui-nc .notice a:not(.button) {
+		color: var(--nc-brand);
+	}
+
+	.echo-ui-theme-auto .echo-ui-nc .notice-dismiss::before {
+		color: var(--nc-mute);
+	}
 }
 
 /* Header */
@@ -252,7 +300,7 @@ body.echo-ui-settings-screen #wpfooter {
 	margin: 0;
 	padding: 3px;
 	background: var(--nc-bg);
-	border: 1px solid var(--nc-line);
+	border: 1px solid var(--nc-field-line);
 	border-radius: 8px;
 	cursor: pointer;
 }
@@ -383,8 +431,8 @@ body.echo-ui-settings-screen #wpfooter {
 	font: inherit;
 	line-height: 1.5;
 	color: var(--nc-ink);
-	background-color: var(--nc-panel);
-	border: 1px solid var(--nc-line);
+	background-color: var(--nc-field);
+	border: 1px solid var(--nc-field-line);
 	border-radius: 8px;
 	box-shadow: none;
 }
@@ -404,10 +452,16 @@ body.echo-ui-settings-screen #wpfooter {
 .echo-ui-nc input:focus-visible,
 .echo-ui-nc button:focus-visible {
 	color: var(--nc-ink);
-	border-color: var(--nc-line);
+	border-color: var(--nc-field-line);
 	box-shadow: none;
 	outline: 2px solid var(--nc-brand);
 	outline-offset: 1px;
+}
+
+/* WordPress gives menus near-black text on hover, with a stronger rule than the one above. */
+.wp-core-ui .echo-ui-nc select:is(:hover, :focus, :active) {
+	color: var(--nc-ink);
+	border-color: var(--nc-field-line);
 }
 
 .echo-ui-nc .nc-two {
@@ -426,8 +480,8 @@ body.echo-ui-settings-screen #wpfooter {
 .echo-ui-nc .select2-container--default .select2-selection--single {
 	height: auto;
 	min-height: 39px;
-	background: var(--nc-panel);
-	border: 1px solid var(--nc-line);
+	background: var(--nc-field);
+	border: 1px solid var(--nc-field-line);
 	border-radius: 8px;
 	box-shadow: none;
 }
@@ -446,7 +500,7 @@ body.echo-ui-settings-screen #wpfooter {
 
 .echo-ui-nc .select2-container--default.select2-container--focus .select2-selection--single,
 .echo-ui-nc .select2-container--default.select2-container--open .select2-selection--single {
-	border-color: var(--nc-line);
+	border-color: var(--nc-field-line);
 	box-shadow: none;
 	outline: 2px solid var(--nc-brand);
 	outline-offset: 1px;
@@ -463,6 +517,18 @@ body.echo-ui-settings-screen #wpfooter {
 .select2-dropdown.echo-ui-nc-select-dropdown .select2-results__option {
 	margin: 0;
 	padding: 7px 10px;
+}
+
+.select2-dropdown.echo-ui-nc-select-dropdown .select2-results__option[aria-selected="true"],
+.select2-dropdown.echo-ui-nc-select-dropdown .select2-results__option[data-selected="true"] {
+	color: var(--nc-ink, #12212b);
+	background: var(--nc-soft, #e4f1f3);
+}
+
+.select2-dropdown.echo-ui-nc-select-dropdown .select2-search__field {
+	color: var(--nc-ink, #12212b);
+	background: var(--nc-field, #fff);
+	border-color: var(--nc-field-line, #dde5e8);
 }
 
 .select2-dropdown.echo-ui-nc-select-dropdown .select2-results__option--highlighted[aria-selected],
@@ -485,7 +551,7 @@ body.echo-ui-settings-screen #wpfooter {
 	padding: 0;
 	color: var(--nc-ink);
 	background: var(--nc-bg);
-	border: 1px solid var(--nc-line);
+	border: 1px solid var(--nc-field-line);
 	border-radius: 8px;
 	cursor: pointer;
 }
@@ -536,7 +602,7 @@ body.echo-ui-settings-screen #wpfooter {
 	align-items: center;
 	width: max-content;
 	overflow: hidden;
-	border: 1px solid var(--nc-line);
+	border: 1px solid var(--nc-field-line);
 	border-radius: 8px;
 }
 
@@ -887,8 +953,9 @@ body.echo-ui-settings-screen #wpfooter {
 	margin-inline-start: 18px;
 }
 
-.echo-ui-rules .nr-off .nr-toggle {
-	opacity: 0.6;
+.echo-ui-rules .nr-off .nr-title {
+	font-weight: 500;
+	color: var(--nc-mute);
 }
 
 .echo-ui-rules .nr-body {
@@ -933,6 +1000,35 @@ body.echo-ui-settings-screen #wpfooter {
 	color: var(--nc-mute);
 	border: 1px dashed var(--nc-line);
 	border-radius: 12px;
+}
+
+/*
+ * Echo UI adds these to the page body. Here "Match the site" means matching this screen, and the
+ * screen's own questions always do. Dialog previews keep the look visitors will see.
+ */
+body.echo-ui-settings-screen > .echo-root:not([data-echo-theme]),
+body.echo-ui-own-dialog > .echo-dialog.echo-dialog {
+	--text-primary: var(--nc-ink);
+	--text-secondary: var(--nc-ink);
+	--text-muted: var(--nc-mute);
+	--border-soft: var(--nc-line);
+	--surface-elevated: var(--nc-panel);
+	--surface-glass: color-mix(in srgb, var(--nc-panel) 92%, transparent);
+	--surface-muted: var(--nc-bg);
+}
+
+/* A see-through light toast turns grey over a dark screen. */
+body.echo-ui-settings-screen > .echo-root[data-echo-theme="light"] {
+	--surface-glass: rgba(255, 255, 255, 0.96);
+}
+
+body.echo-ui-own-dialog > .echo-dialog .echo-dialog__panel {
+	color: var(--nc-ink);
+	background: linear-gradient(180deg, color-mix(in srgb, var(--echo-dialog-accent) 10%, var(--nc-panel)), var(--nc-panel) 40%);
+}
+
+body.echo-ui-own-dialog > .echo-dialog .echo-dialog__core {
+	background: color-mix(in srgb, var(--echo-dialog-accent) 16%, var(--nc-panel));
 }
 
 /* Save bar: fixed to the viewport, offset past the WP admin menu. */

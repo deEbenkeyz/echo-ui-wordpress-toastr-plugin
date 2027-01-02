@@ -547,6 +547,8 @@
 	initEnhancedSelects();
 	render();
 	document.addEventListener('echo-ui-toasts-ready', render);
+	// Keeps the preview right when the computer switches between light and dark.
+	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAppearance);
 
 	setTimeout(function () {
 		if (data.justSaved) {

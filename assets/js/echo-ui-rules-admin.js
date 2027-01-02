@@ -147,6 +147,7 @@
 		rule.eyebrow = data.site;
 		// Looking at a preview must not take the editor to another page.
 		rule.preview = true;
+		document.body.classList.remove('echo-ui-own-dialog');
 		window.echoUiRunRule(rule);
 	}
 
@@ -168,6 +169,8 @@
 		} else if (button.dataset.do === 'copy') {
 			add(read(card), card);
 		} else if (button.dataset.do === 'delete') {
+			// This question belongs to the screen, so it follows the screen's colors, not the visitors'.
+			document.body.classList.add('echo-ui-own-dialog');
 			window.echoUiConfirm({
 				title: data.i18n.deleteTitle,
 				body: data.i18n.deleteBody,
